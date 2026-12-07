@@ -1,0 +1,6 @@
+include README.md LICENSE NOTICE SECURITY.md CONTRIBUTING.md release.py
+include vendor/mailgun-ses-proxy.tar.gz
+recursive-include ghost_ses/data *
+recursive-include tests *.py
+recursive-include docs *.md *.html
+recursive-include .github *.yml

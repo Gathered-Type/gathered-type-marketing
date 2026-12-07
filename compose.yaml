@@ -1,0 +1,146 @@
+services:
+  ghost-db:
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    restart: "no"
+    command:
+    - --innodb-buffer-pool-size=128M
+    - --max-connections=80
+    environment:
+      MYSQL_DATABASE: ghost
+      MYSQL_USER: ghost
+      MYSQL_PASSWORD: ${GHOST_DB_PASSWORD:?Set GHOST_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${GHOST_DB_ROOT_PASSWORD:?Set GHOST_DB_ROOT_PASSWORD}
+    volumes:
+    - ghost-db:/var/lib/mysql
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u ghost ghost -e "SELECT 1"
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  ghost:
+    depends_on:
+      ghost-db:
+        condition: service_healthy
+    volumes: [ghost-content:/var/lib/ghost/content]
+    build:
+      context: .
+      dockerfile: branding/Dockerfile
+      args:
+        BRAND_NAME: ${BRAND_NAME:-}
+        BRAND_HOME_URL: ${PUBLIC_ORIGIN:-http://localhost:2368}
+    restart: "no"
+    environment:
+      NODE_ENV: production
+      url: ${PUBLIC_ORIGIN:-http://localhost:2368}
+      admin__url: ${PUBLIC_ORIGIN:-http://localhost:2368}
+      security__staffDeviceVerification: 'false'
+      privacy__useUpdateCheck: 'false'
+      privacy__useGravatar: 'false'
+      labs__membersCustomFields: 'true'
+      database__client: mysql
+      database__connection__host: ghost-db
+      database__connection__user: ghost
+      database__connection__password: ${GHOST_DB_PASSWORD}
+      database__connection__database: ghost
+      mail__transport: SMTP
+      mail__options__host: mailpit
+      mail__options__port: 1025
+      mail__from: local@example.invalid
+    healthcheck:
+      test: [CMD, node, -e, "require('http').get('http://127.0.0.1:2368/ghost/api/admin/site/',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  page-studio:
+    depends_on:
+      ghost:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: page-studio/Dockerfile
+    restart: "no"
+    volumes:
+      - ghost-content:/var/lib/ghost/content:ro
+    environment:
+      LANDING_PATHS: 'true'
+      BRAND_NAME: ${BRAND_NAME:-}
+      BRAND_ICON_URL: ${BRAND_ICON_URL:-}
+      BRAND_LOGO_URL: ${BRAND_LOGO_URL:-}
+      BRAND_SHOP_URL: ${BRAND_SHOP_URL:-}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:2368}
+      GHOST_ORIGIN: http://ghost:2368
+      CONTACTS_ORIGIN: http://contests:8081
+      CONTACTS_ADMIN_KEY: ${GHOST_CONNECTOR_KEY:?Set GHOST_CONNECTOR_KEY}
+      BACKUP_MYSQL_GHOST_HOST: ghost-db
+      BACKUP_MYSQL_GHOST_DATABASE: ghost
+      BACKUP_MYSQL_BRIDGE_HOST: ${BACKUP_MYSQL_BRIDGE_HOST:-}
+      BACKUP_MYSQL_BRIDGE_DATABASE: ${BACKUP_MYSQL_BRIDGE_DATABASE:-}
+      BACKUP_MYSQL_BRIDGE_USER: ${BACKUP_MYSQL_BRIDGE_USER:-}
+      BACKUP_MYSQL_BRIDGE_PASSWORD: ${BACKUP_MYSQL_BRIDGE_PASSWORD:-}
+      BACKUP_MYSQL_BRIDGE_PORT: ${BACKUP_MYSQL_BRIDGE_PORT:-}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+      BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-}
+      BACKUP_MYSQL_GHOST_USER: ${BACKUP_MYSQL_GHOST_USER:-}
+      BACKUP_MYSQL_GHOST_PASSWORD: ${BACKUP_MYSQL_GHOST_PASSWORD:-}
+      BACKUP_MYSQL_STATE_DATABASE: ${BACKUP_MYSQL_STATE_DATABASE:-}
+
+  contests:
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8081/healthz",timeout=3).read()']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    build:
+      context: .
+      dockerfile: contests/Dockerfile
+    restart: "no"
+    environment:
+      CONNECTOR_KEY: ${GHOST_CONNECTOR_KEY:?Set GHOST_CONNECTOR_KEY}
+      GHOST_ORIGIN: http://ghost:2368
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:2368}
+      LANDING_DOMAIN: ${LANDING_DOMAIN:-}
+      LANDING_TRUSTED_PROXY: proxy
+      CONTACTS_REPORTING_TIME_ZONE: ${CONTACTS_REPORTING_TIME_ZONE:-}
+    volumes: [contact-data:/data]
+
+  mailpit:
+    image: axllent/mailpit:v1.27.10@sha256:b1f1be18af530d939a11ee8820b379e0c88eeec204d904bfad68862adced3a5a
+    networks: [default, ingress]
+    ports:
+      - "127.0.0.1:${MAIL_PORT:-8025}:8025"
+
+  proxy:
+    build:
+      context: .
+      dockerfile: docker/proxy.Dockerfile
+    depends_on:
+      ghost:
+        condition: service_healthy
+      page-studio:
+        condition: service_healthy
+      contests:
+        condition: service_healthy
+    networks: [default, ingress]
+    ports:
+      - "127.0.0.1:${LOCAL_PORT:-2368}:8080"
+    environment:
+      PUBLIC_SCHEME: http
+      PROXY_CLIENT_IP: "$$remote_addr"
+      NGINX_ENVSUBST_FILTER: '^(PUBLIC_SCHEME|PROXY_CLIENT_IP)$'
+
+volumes:
+  ghost-db: {}
+  ghost-content: {}
+  contact-data: {}
+
+networks:
+  default:
+    internal: true
+  ingress: {}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="430" viewBox="0 0 640 430">
+  <title>Campaign landing layout outline</title>
+  <rect width="640" height="430" fill="#fff"/>
+  <g fill="#dce0e4"><rect x="32" y="22" width="70" height="14" rx="3"/><rect x="506" y="25" width="102" height="8" rx="3"/></g>
+  <rect y="60" width="640" height="260" fill="#fbefea"/>
+  <g fill="#15171a"><rect x="76" y="100" width="370" height="22" rx="3"/><rect x="76" y="134" width="278" height="22" rx="3"/></g>
+  <g fill="#9b8177"><rect x="76" y="183" width="480" height="8" rx="3"/><rect x="76" y="201" width="388" height="8" rx="3"/></g>
+  <rect x="76" y="244" width="166" height="38" rx="2" fill="#c74725"/>
+  <rect x="108" y="259" width="102" height="8" rx="3" fill="#fff"/>
+  <rect x="130" y="356" width="218" height="14" rx="3" fill="#15171a"/>
+  <g fill="#dce0e4"><rect x="130" y="389" width="380" height="8" rx="3"/><rect x="130" y="406" width="330" height="8" rx="3"/></g>
+</svg>

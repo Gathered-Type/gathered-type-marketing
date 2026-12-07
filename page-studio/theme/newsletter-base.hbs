@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{@site.locale}}" dir='{{t "ltr"}}'>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{meta_title}}</title>
+    {{ghost_head}}
+    {{> "gathered-type-typography"}}
+    <link rel="stylesheet" href="{{asset "landing.css"}}">
+    <link rel="stylesheet" href="{{asset "newsletter.css"}}">
+</head>
+<body class="{{body_class}} plp-landing plp-newsletter{{#if @custom.alternate_brand}} plp-alternate-brand{{/if}}">
+    <a class="lp-skip" href="#main">{{t "Skip to content"}}</a>
+    <header class="lp-signup-brand">
+        <a href="{{#if @custom.brand_home_url}}{{@custom.brand_home_url}}{{else}}{{@site.url}}{{/if}}" aria-label="{{@site.title}}">{{> "gathered-type-logo" loading="eager"}}</a>
+        <nav class="lp-newsletter-nav" aria-label="{{@site.title}}">
+            <a href="{{#if @custom.brand_home_url}}{{@custom.brand_home_url}}{{else}}{{@site.url}}{{/if}}">{{t "Articles"}}</a>
+            {{#if @custom.brand_shop_url}}<a href="{{@custom.brand_shop_url}}">{{t "Bookshop"}}</a>{{/if}}
+        </nav>
+    </header>
+    <div class="lp-newsletter-layout">
+        <div class="lp-newsletter-copy">
+            {{{body}}}
+        </div>
+    </div>
+    {{> "landing-testimonials"}}
+    {{ghost_foot}}
+</body>
+</html>

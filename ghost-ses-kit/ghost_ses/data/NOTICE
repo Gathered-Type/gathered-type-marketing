@@ -1,0 +1,24 @@
+Ghost SES Kit — unofficial, AGPL-3.0-only
+Original setup-tool code: Copyright 2026 Ghost SES Kit contributors.
+
+This kit packages and configures jcastro/mailgun-ses-proxy, itself derived from
+ typetale-app/mailgun-ses-proxy. It does not claim to be a new mail-delivery engine.
+
+Upstream: https://github.com/jcastro/mailgun-ses-proxy
+Source commit: 8b4e787743d995a62f99dacf8ed4a2f71e113c8d
+Source archive SHA256:
+ f6197262ac15f9dd3adc099efea42bdc07a98d6c35cc44a2a941e28bbd139400
+Original upstream notices and license are retained in the source archive.
+
+The bridge modification filters the reserved Message-Id header before SES
+submission. The kit adds a source-build recipe, AWS provisioning, private
+configuration generation, diagnostics, compatibility checks and documentation.
+Mautic's UX and transport model informed this work; no Mautic code is included.
+
+The release includes the full pinned upstream source under vendor/. The built
+bridge image includes that archive and its build/patch files under
+/app/corresponding-source/. Publish the complete kit source and preserve these
+notices when sharing a modified distribution. See LICENSE for AGPL terms.
+
+Ghost and Mautic are trademarks of their respective owners. This is an
+independent community project, not an official Ghost or AWS product.

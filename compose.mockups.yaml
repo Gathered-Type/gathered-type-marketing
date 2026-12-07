@@ -1,0 +1,13 @@
+# Apply after compose.yaml to render 3D scenes.
+services:
+  mockups:
+    build:
+      context: .
+      dockerfile: page-studio/mockups/Dockerfile
+    mem_limit: 1g
+  page-studio:
+    environment:
+      MOCKUP_ORIGIN: http://mockups:8083
+    depends_on:
+      mockups:
+        condition: service_healthy

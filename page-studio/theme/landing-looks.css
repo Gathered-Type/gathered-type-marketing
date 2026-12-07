@@ -1,0 +1,2387 @@
+/* Height-aware sizing uses --lk-vh: the real viewport height on laptops and
+   desktops, but a fixed value on phones and tablets, where the browser
+   toolbar changes the height while scrolling and would make the page jump. */
+.plp-landing:has(.lp-look) {
+  --lk-vh: 1vh;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .plp-landing:has(.lp-look) {
+    --lk-vh: 7.4px;
+  }
+}
+
+/* Alternative book looks: Tactile, Editorial and Night.
+   Loaded only by the custom-book-landing-* templates. Every block is a native
+   Ghost card, so the same page content can switch looks from Page settings:
+   - header card            → hero (the last link in its description is the
+                              secondary button; bold text is the tagline)
+   - product card, no image → format card (paperback, PDF, audio)
+   - product card, image    → related-book card
+   - numbered list          → topic cards (bold first line is the title)
+   - callout card           → audience panel (bold first line is the title)
+   - centered button card   → closing band, with the paragraph above it */
+
+.plp-landing:has(.lp-look) {
+  --lk-wide: 1180px;
+  --lk-read: 720px;
+  --lk-mid: 880px;
+  --lk-gap: 20px;
+  --lk-section: clamp(72px, 9vw, 120px);
+  --lk-w-wide: min(100% - 2 * var(--lp-gutter), var(--lk-wide));
+  --lk-w-mid: min(100% - 2 * var(--lp-gutter), var(--lk-mid));
+  --lk-w-read: min(100% - 2 * var(--lp-gutter), var(--lk-read));
+  --lk-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --lk-icon-paperback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'/%3E%3C/svg%3E");
+  --lk-icon-pdf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4M12 11v6M9 14l3 3 3-3'/%3E%3C/svg%3E");
+  --lk-icon-audio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3'/%3E%3C/svg%3E");
+  --lk-icon-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10M7 17 17 7'/%3E%3C/svg%3E");
+  background: var(--lk-paper);
+  color: var(--lk-ink);
+  overflow-x: clip;
+}
+
+/* Tactile: warm paper, thick-paper cards and soft raised pill buttons. */
+.plp-landing:has(.lp-look-tactile) {
+  --lk-paper: #fcfaf7;
+  --lk-band: #f4efe7;
+  --lk-ink: #171717;
+  --lk-muted: #5d5a55;
+  --lk-accent: #cf4c28;
+  --lk-accent-hover: #b8401f;
+  --lk-accent-text: #b33e1e;
+  --lk-accent-soft: rgb(207 76 40 / 0.1);
+  --lk-card: #fffdfa;
+  --lk-card-border: rgb(23 23 23 / 0.07);
+  --lk-card-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 1px 2px rgb(60 40 20 / 0.05), 0 8px 24px -12px rgb(60 40 20 / 0.16);
+  --lk-card-shadow-hover: 0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 2px 4px rgb(60 40 20 / 0.06), 0 18px 40px -16px rgb(60 40 20 / 0.24);
+  --lk-radius: 26px;
+  --lk-radius-small: 18px;
+  --lk-button-radius: 999px;
+  --lk-button-shadow: 0 6px 16px -4px rgb(207 76 40 / 0.4),
+    inset 0 1px 1px rgb(255 255 255 / 0.35), inset 0 -2px 0 rgb(0 0 0 / 0.12);
+  --lk-stage: #ececec;
+  --lk-stage-shadow: 0 30px 60px -30px rgb(60 40 20 / 0.35),
+    0 10px 20px -12px rgb(60 40 20 / 0.12);
+  --lk-rule: rgb(23 23 23 / 0.1);
+  --lk-display-size: clamp(40px, min(5.4vw, calc(9 * var(--lk-vh))), 80px);
+  --lk-h2-size: clamp(30px, 3vw, 40px);
+  --lk-h2-align: center;
+  --lk-closing-bg: var(--lk-band);
+  --lk-closing-ink: var(--lk-ink);
+  --lk-number-color: rgb(207 76 40 / 0.32);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* Editorial: crisp white, oversized type, square corners and hairlines. */
+.plp-landing:has(.lp-look-editorial) {
+  --lk-paper: #ffffff;
+  --lk-band: #f4f3f1;
+  --lk-ink: #111111;
+  --lk-muted: #595959;
+  --lk-accent: #cf4c28;
+  --lk-accent-hover: #b03b1c;
+  --lk-accent-text: #b33e1e;
+  --lk-accent-soft: transparent;
+  --lk-card: #ffffff;
+  --lk-card-border: #111111;
+  --lk-card-shadow: none;
+  --lk-card-shadow-hover: 6px 6px 0 #111111;
+  --lk-radius: 0;
+  --lk-radius-small: 0;
+  --lk-button-radius: 0;
+  --lk-button-shadow: none;
+  --lk-stage: #ececec;
+  --lk-stage-shadow: none;
+  --lk-rule: #111111;
+  --lk-display-size: clamp(40px, min(7.4vw, calc(10 * var(--lk-vh))), 112px);
+  --lk-h2-size: clamp(34px, 3.6vw, 50px);
+  --lk-h2-align: left;
+  --lk-closing-bg: #111111;
+  --lk-closing-ink: #ffffff;
+  --lk-number-color: transparent;
+}
+
+/* Night: warm charcoal, frosted cards and a soft glow behind the cover. */
+.plp-landing:has(.lp-look-night) {
+  --lk-paper: #131110;
+  --lk-band: #1c1917;
+  --lk-ink: #f4efe8;
+  --lk-muted: #b4ada4;
+  --lk-accent: #cf4c28;
+  --lk-accent-hover: #e05a33;
+  --lk-accent-text: #f08058;
+  --lk-accent-soft: rgb(240 128 88 / 0.14);
+  --lk-card: rgb(255 255 255 / 0.04);
+  --lk-card-border: rgb(255 255 255 / 0.1);
+  --lk-card-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset;
+  --lk-card-shadow-hover: 0 1px 0 rgb(255 255 255 / 0.08) inset,
+    0 20px 50px -20px rgb(0 0 0 / 0.6);
+  --lk-radius: 20px;
+  --lk-radius-small: 14px;
+  --lk-button-radius: 12px;
+  --lk-button-shadow: 0 10px 30px -10px rgb(207 76 40 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+  --lk-stage: #e9e9e9;
+  --lk-stage-shadow: 0 40px 120px -30px rgb(207 76 40 / 0.55),
+    0 20px 40px -20px rgb(0 0 0 / 0.7);
+  --lk-rule: rgb(255 255 255 / 0.1);
+  --lk-display-size: clamp(40px, min(5.4vw, calc(9 * var(--lk-vh))), 80px);
+  --lk-h2-size: clamp(30px, 3vw, 40px);
+  --lk-h2-align: center;
+  --lk-closing-bg: #1c1917;
+  --lk-closing-ink: var(--lk-ink);
+  --lk-number-color: rgb(240 128 88 / 0.45);
+  color-scheme: dark;
+  background-image: radial-gradient(
+    80vw calc(60 * var(--lk-vh)) at 75% 0%,
+    rgb(207 76 40 / 0.16),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+}
+
+/* Showcase: alternating full-width format sections with book mockups. Each
+   header card keeps its own colors, so every book carries its own palette. */
+.plp-landing:has(.lp-look-showcase) {
+  --lk-paper: #ffffff;
+  --lk-band: #f6f4f1;
+  --lk-ink: #1d1b19;
+  --lk-muted: #5c5752;
+  --lk-accent: #1d1b19;
+  --lk-accent-hover: #3a3632;
+  --lk-accent-text: #1d1b19;
+  --lk-accent-soft: rgb(29 27 25 / 0.07);
+  --lk-card: #ffffff;
+  --lk-card-border: rgb(29 27 25 / 0.08);
+  --lk-card-shadow: 0 1px 2px rgb(29 27 25 / 0.04), 0 12px 32px -18px rgb(29 27 25 / 0.22);
+  --lk-card-shadow-hover: 0 2px 4px rgb(29 27 25 / 0.05), 0 22px 44px -18px rgb(29 27 25 / 0.3);
+  --lk-radius: 24px;
+  --lk-radius-small: 18px;
+  --lk-button-radius: 999px;
+  --lk-button-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.45);
+  --lk-stage: #f3f1ee;
+  --lk-stage-shadow: none;
+  --lk-rule: rgb(29 27 25 / 0.14);
+  --lk-display-size: clamp(38px, min(5vw, calc(9 * var(--lk-vh))), 74px);
+  --lk-h2-size: clamp(30px, 3vw, 42px);
+  --lk-h2-align: center;
+  --lk-closing-bg: var(--lk-band);
+  --lk-closing-ink: var(--lk-ink);
+  --lk-number-color: rgb(29 27 25 / 0.2);
+}
+
+/* Long hero titles (set from their length in landing-base.hbs) step down so
+   the main button stays on the first screen of a laptop. */
+.lp-look {
+  --lk-title-scale: 1;
+}
+.lp-look .lp-title-long {
+  --lk-title-scale: 0.8;
+}
+.lp-look .lp-title-xlong {
+  --lk-title-scale: 0.66;
+}
+
+/* ---------- Navigation and footer ---------- */
+.plp-landing:has(.lp-look) ::selection {
+  background: var(--lk-accent-soft, #f8d7ca);
+  color: inherit;
+}
+.plp-landing:has(.lp-look) :is(a, button, input, summary):focus-visible {
+  outline-color: var(--lk-accent-text);
+}
+.plp-landing:has(.lp-look) .lp-navigation {
+  max-width: calc(var(--lk-wide) + 2 * var(--lp-gutter));
+}
+.plp-landing:has(.lp-look) .lp-navigation nav {
+  align-items: center;
+}
+.plp-landing:has(.lp-look) .lp-navigation nav a:last-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 20px;
+  border-radius: var(--lk-button-radius);
+  border: 1px solid var(--lk-rule);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.plp-landing:has(.lp-look) .lp-navigation nav a:last-child:hover {
+  color: inherit;
+  border-color: var(--lk-ink);
+}
+.plp-landing:has(.lp-look) .lp-footer {
+  background: var(--lk-band);
+  color: var(--lk-ink);
+  border-color: var(--lk-rule);
+}
+.plp-landing:has(.lp-look) .lp-footer-inner {
+  max-width: var(--lk-wide);
+}
+.plp-landing:has(.lp-look) .lp-footer-inner > p {
+  color: var(--lk-muted);
+}
+.plp-landing:has(.lp-look) .lp-footer-shop:hover {
+  color: var(--lk-accent-text);
+}
+/* A light background preserves logo contrast in the Night layout. */
+.plp-landing:has(.lp-look-night) .lp-brand {
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: #f6f2ec;
+}
+.plp-landing:has(.lp-look-night) .lp-logo {
+  height: 52px;
+}
+
+/* ---------- Layout: a centered flow where card runs share a row ---------- */
+body.plp-landing .lp-page.lp-look {
+  padding-bottom: 0;
+}
+body.plp-landing .lp-page.lp-look .lp-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  column-gap: var(--lk-gap);
+  row-gap: 0;
+}
+body.plp-landing .lp-page.lp-look .lp-content > * {
+  flex: 0 0 auto;
+  width: var(--lk-w-read);
+  margin: 20px calc((100% - var(--lk-w-read)) / 2) 0;
+}
+body.plp-landing .lp-page.lp-look .lp-content > :is(.kg-width-wide, ol) {
+  width: var(--lk-w-wide);
+  margin-inline: calc((100% - var(--lk-w-wide)) / 2);
+}
+body.plp-landing .lp-page.lp-look .lp-content > .kg-width-full {
+  width: 100%;
+  margin-inline: 0;
+}
+body.plp-landing .lp-page.lp-look .lp-content > :last-child {
+  margin-bottom: var(--lk-section);
+}
+
+/* ---------- Type ---------- */
+.lp-look .lp-content > p {
+  font-size: 18px;
+  line-height: 1.95;
+  color: var(--lk-ink);
+}
+.lp-look .lp-content > p a {
+  color: var(--lk-accent-text);
+}
+body.plp-landing .lp-page.lp-look .lp-content > h2 {
+  margin-top: var(--lk-section);
+  margin-bottom: 0;
+  font-size: var(--lk-h2-size);
+  line-height: 1.55;
+  text-align: var(--lk-h2-align);
+}
+body.plp-landing .lp-page.lp-look .lp-content > h3 {
+  margin-top: 44px;
+  font-size: 22px;
+  color: var(--lk-muted);
+}
+body.plp-landing .lp-page.lp-look .lp-content > h3 + p {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--lk-muted);
+}
+
+/* ---------- Hero: native header card ---------- */
+body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2 {
+  width: var(--lk-w-wide);
+  max-width: none;
+  margin: clamp(8px, 2vw, 32px) calc((100% - var(--lk-w-wide)) / 2) 0;
+  color: var(--lk-ink);
+  overflow: visible;
+}
+body.plp-landing
+  .lp-page.lp-look
+  .lp-content
+  > .kg-header-card.kg-v2
+  .kg-header-card-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  min-height: 0;
+  height: auto;
+  padding: clamp(16px, calc(5 * var(--lk-vh)), 64px) 0;
+}
+body.plp-landing
+  .lp-page.lp-look
+  .lp-content
+  > .kg-header-card.kg-v2:not(:has(picture))
+  .kg-header-card-content {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2 picture {
+  position: relative;
+  order: 0;
+  width: 100%;
+  max-width: min(560px, calc(68 * var(--lk-vh)));
+  height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: calc(var(--lk-radius) + 8px);
+  background: var(--lk-stage);
+  box-shadow: var(--lk-stage-shadow);
+}
+body.plp-landing
+  .lp-page.lp-look
+  .lp-content
+  > .kg-header-card.kg-v2.kg-swapped
+  picture {
+  order: 2;
+}
+body.plp-landing
+  .lp-page.lp-look
+  .lp-content
+  > .kg-header-card.kg-v2
+  .kg-header-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  transform-origin: 50% 85%;
+  transition: transform 240ms var(--lk-ease);
+}
+/* Mockups include their ground shadow. Zoom gently around the book's base
+   rather than lifting that shadow off the ground. Keep the hit area still. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.plp-landing
+    .lp-page.lp-look
+    .lp-content
+    > .kg-header-card.kg-v2
+    picture:hover
+    .kg-header-card-image {
+    transform: scale(1.025);
+  }
+}
+body.plp-landing
+  .lp-page.lp-look
+  .lp-content
+  > .kg-header-card.kg-v2
+  .kg-header-card-text {
+  position: relative;
+  order: 1;
+  padding: 0 0 76px;
+  align-items: flex-start;
+  text-align: left;
+}
+body.plp-landing
+  .lp-page.lp-look
+  .lp-content
+  > .kg-header-card.kg-v2
+  .kg-header-card-text:not(:has(.kg-header-card-subheading > a:last-child)) {
+  padding-bottom: 0;
+}
+body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2 .kg-header-card-heading {
+  font-size: calc(var(--lk-display-size) * var(--lk-title-scale));
+  line-height: 1.45;
+}
+body.plp-landing
+  .lp-page.lp-look
+  .kg-header-card.kg-v2
+  .kg-header-card-subheading {
+  font-size: 18px;
+  line-height: 1.9;
+  margin-top: 12px;
+}
+.lp-look .kg-header-card-subheading strong,
+.lp-look .kg-header-card-subheading b {
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-synthesis: none;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.6;
+  color: var(--lk-accent-text);
+}
+.lp-look .kg-header-card-subheading :is(strong, b) + br {
+  display: none;
+}
+
+/* Buttons: header, button cards and product cards share one treatment. */
+body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2 .kg-header-card-button,
+body.plp-landing .lp-page.lp-look .kg-button-card .kg-btn,
+.lp-look .kg-header-card-subheading > a:last-child,
+body.plp-landing .lp-look .kg-product-card a.kg-product-card-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 30px;
+  border-radius: var(--lk-button-radius);
+  font-family: var(--lp-display);
+  font-size: 21px;
+  font-weight: var(--pp-title-weight, 400);
+  font-synthesis: none;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: normal;
+  transition: transform 0.18s var(--lk-ease), box-shadow 0.18s ease,
+    background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2 .kg-header-card-button,
+body.plp-landing .lp-page.lp-look .kg-button-card .kg-btn {
+  margin-top: 32px;
+  box-shadow: var(--lk-button-shadow);
+}
+body.plp-landing .lp-page.lp-look .kg-button-card .kg-btn {
+  background: var(--lk-accent);
+  color: #fff;
+}
+body.plp-landing .lp-page.lp-look .kg-button-card .kg-btn:hover {
+  background: var(--lk-accent-hover);
+}
+/* Fixed-palette looks own the hero colors. Showcase keeps each header card's
+   own background, text and button colors, as chosen in the Ghost editor. */
+body.plp-landing .lp-page.lp-look:not(.lp-own-colors) .lp-content > .kg-header-card.kg-v2 {
+  background: transparent !important;
+}
+body.plp-landing .lp-page.lp-look:not(.lp-own-colors) .kg-header-card.kg-v2 .kg-header-card-heading {
+  color: var(--lk-ink) !important;
+}
+body.plp-landing .lp-page.lp-look:not(.lp-own-colors) .kg-header-card.kg-v2 .kg-header-card-subheading {
+  color: var(--lk-muted) !important;
+}
+body.plp-landing .lp-page.lp-look:not(.lp-own-colors) .kg-header-card.kg-v2 .kg-header-card-button {
+  background: var(--lk-accent) !important;
+  color: #fff !important;
+}
+body.plp-landing .lp-page.lp-look:not(.lp-own-colors) .kg-header-card.kg-v2 .kg-header-card-button:hover {
+  filter: none;
+  background: var(--lk-accent-hover) !important;
+}
+.lp-look .kg-header-card-subheading > a:last-child {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  border: 1px solid var(--lk-rule);
+  color: var(--lk-ink);
+  background: var(--lk-card);
+  box-shadow: var(--lk-card-shadow);
+}
+.lp-look .kg-header-card-subheading > a:last-child:hover {
+  color: var(--lk-ink);
+  border-color: var(--lk-ink);
+}
+@media (min-width: 601px) {
+  .lp-look .kg-header-card-subheading > a:last-child {
+    white-space: nowrap;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.plp-landing .lp-page.lp-look :is(.kg-header-card-button, .kg-btn, .kg-product-card-button):hover,
+  .lp-look .kg-header-card-subheading > a:last-child:hover {
+    transform: translateY(-1px);
+  }
+  body.plp-landing .lp-page.lp-look :is(.kg-header-card-button, .kg-btn, .kg-product-card-button):active,
+  .lp-look .kg-header-card-subheading > a:last-child:active {
+    transform: translateY(1px);
+  }
+}
+/* Wide screens: the secondary button sits beside the primary one. */
+@supports (anchor-name: --a) {
+  @media (min-width: 1100px) {
+    body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2 .kg-header-card-button {
+      anchor-name: --lk-hero-button;
+    }
+    .lp-look .kg-header-card-subheading > a:last-child {
+      position-anchor: --lk-hero-button;
+      left: calc(anchor(right) + 14px);
+      top: anchor(top);
+      bottom: auto;
+    }
+    body.plp-landing
+      .lp-page.lp-look
+      .lp-content
+      > .kg-header-card.kg-v2
+      .kg-header-card-text {
+      padding-bottom: 0;
+    }
+  }
+}
+
+/* ---------- Format cards: product cards without an image ---------- */
+body.plp-landing .lp-page.lp-look .lp-content > .kg-product-card {
+  flex: 1 1 0;
+  width: auto;
+  min-width: min(100% - 2 * var(--lp-gutter), 210px);
+  max-width: calc((var(--lk-w-wide) - 2 * var(--lk-gap)) / 3);
+  margin: 36px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.plp-landing .lp-look .kg-product-card .kg-product-card-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  height: 100%;
+  max-width: none;
+  padding: 28px;
+  border: 1px solid var(--lk-card-border);
+  border-radius: var(--lk-radius);
+  background: var(--lk-card);
+  box-shadow: var(--lk-card-shadow);
+  transition: box-shadow 0.3s var(--lk-ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plp-landing .lp-look .kg-product-card .kg-product-card-container:hover {
+    box-shadow: var(--lk-card-shadow-hover);
+    transform: translateY(-2px);
+  }
+}
+.plp-landing .lp-look .kg-product-card:has(a[href*="#paperback"]):not(:has(a:is([href*=".pdf" i], [href*="#pdf"], [href*="#audio"]))) {
+  --lk-icon: var(--lk-icon-paperback);
+}
+.plp-landing .lp-look .kg-product-card:has(a:is([href*=".pdf" i], [href*="#pdf"], [href*="#unlock-pdf"])) {
+  --lk-icon: var(--lk-icon-pdf);
+}
+.plp-landing .lp-look .kg-product-card:has(a:is([href*="audio" i], [href*="listen" i], [href*=".mp3" i], [href*=".m4a" i], [href*="spotify.com"], [href*="youtube.com"], [href*="#audio"], [href*="#unlock-audio"])) {
+  --lk-icon: var(--lk-icon-audio);
+}
+/* The icon chip: a tinted circle with the masked glyph layered above it. */
+.plp-landing .lp-look .kg-product-card:not(:has(.kg-product-card-image)) .kg-product-card-container::before {
+  content: "";
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--lk-accent-soft);
+}
+.plp-landing .lp-look .kg-product-card:not(:has(.kg-product-card-image)) .kg-product-card-container {
+  position: relative;
+}
+.plp-landing .lp-look .kg-product-card:not(:has(.kg-product-card-image)) .kg-product-card-container::after {
+  content: "";
+  position: absolute;
+  top: 41px;
+  left: 41px;
+  width: 22px;
+  height: 22px;
+  background: var(--lk-accent-text);
+  -webkit-mask: var(--lk-icon, var(--lk-icon-link)) center / contain no-repeat;
+  mask: var(--lk-icon, var(--lk-icon-link)) center / contain no-repeat;
+}
+.plp-landing .lp-look .kg-product-card h4.kg-product-card-title {
+  font-size: 25px;
+  line-height: 1.6;
+  color: var(--lk-ink);
+}
+.plp-landing .lp-look .kg-product-card .kg-product-card-description {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.plp-landing .lp-look .kg-product-card .kg-product-card-description p {
+  color: var(--lk-muted);
+}
+.plp-landing .lp-look .kg-product-card .kg-product-card-description p:first-child:has(> strong:only-child) {
+  margin: 4px 0 6px;
+  font-family: var(--lp-display);
+  font-size: 26px;
+  line-height: 1.5;
+  color: var(--lk-ink);
+}
+.plp-landing .lp-look .kg-product-card .kg-product-card-description strong {
+  font-weight: inherit;
+}
+body.plp-landing .lp-look .kg-product-card a.kg-product-card-button {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 52px;
+  font-size: 19px;
+  background: transparent;
+  color: var(--lk-ink);
+  border: 1px solid var(--lk-rule);
+  box-shadow: none;
+}
+body.plp-landing .lp-look .kg-product-card a.kg-product-card-button:hover {
+  background: transparent;
+  color: var(--lk-ink);
+  border-color: var(--lk-ink);
+}
+body.plp-landing .lp-look .kg-product-card:not(:has(.kg-product-card-image)):has(a[href*="#paperback"]):not(:has(a:is([href*=".pdf" i], [href*="#pdf"], [href*="#audio"]))) a.kg-product-card-button {
+  background: var(--lk-ink);
+  color: var(--lk-paper);
+  border-color: var(--lk-ink);
+}
+body.plp-landing .lp-look .kg-product-card:not(:has(.kg-product-card-image)):has(a[href*="#paperback"]):not(:has(a:is([href*=".pdf" i], [href*="#pdf"], [href*="#audio"]))) a.kg-product-card-button:hover {
+  background: var(--lk-accent);
+  border-color: var(--lk-accent);
+  color: #fff;
+}
+
+/* ---------- Related-book cards: product cards with a cover ---------- */
+.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) .kg-product-card-container {
+  padding: 14px 14px 20px;
+  gap: 2px;
+}
+.plp-landing .lp-look .kg-product-card img.kg-product-card-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 0 14px;
+  object-fit: cover;
+  border-radius: var(--lk-radius-small);
+  background: var(--lk-stage);
+}
+.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) :is(.kg-product-card-title-container, .kg-product-card-description) {
+  padding-inline: 8px;
+}
+.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) h4.kg-product-card-title {
+  font-size: 22px;
+}
+body.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button {
+  width: auto;
+  min-height: 44px;
+  margin: 8px 8px 0;
+  padding: 0;
+  border: 0;
+  justify-content: flex-start;
+  font-size: 18px;
+  color: var(--lk-accent-text);
+}
+body.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button::after {
+  content: "→";
+  font-family: system-ui, sans-serif;
+  transition: transform 0.2s var(--lk-ease);
+}
+body.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button:hover {
+  color: var(--lk-accent-text);
+}
+body.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button:hover::after {
+  transform: translateX(4px);
+}
+
+/* ---------- Topic cards: numbered list ---------- */
+body.plp-landing .lp-page.lp-look .lp-content > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: var(--lk-gap);
+  margin-top: 36px;
+  padding: 0;
+  list-style: none;
+  counter-reset: lk-topic;
+}
+.lp-look .lp-content > ol > li {
+  counter-increment: lk-topic;
+  margin: 0;
+  padding: 30px 28px 32px;
+  border: 1px solid var(--lk-card-border);
+  border-radius: var(--lk-radius);
+  background: var(--lk-card);
+  box-shadow: var(--lk-card-shadow);
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--lk-muted);
+}
+.lp-look .lp-content > ol > li::before {
+  content: counter(lk-topic, decimal-leading-zero);
+  display: block;
+  margin-bottom: 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--lk-number-color);
+}
+.lp-look .lp-content > ol > li > :is(strong, b) {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-synthesis: none;
+  font-size: 23px;
+  line-height: 1.6;
+  color: var(--lk-ink);
+}
+.lp-look .lp-content > ol > li > :is(strong, b) + br {
+  display: none;
+}
+
+/* ---------- Audience panel: callout card ---------- */
+body.plp-landing .lp-page.lp-look .lp-content > .kg-callout-card {
+  width: var(--lk-w-mid);
+  margin: var(--lk-section) calc((100% - var(--lk-w-mid)) / 2) 0;
+  padding: clamp(32px, 5vw, 56px) clamp(24px, 6vw, 72px);
+  justify-content: center;
+  border: 1px solid var(--lk-card-border);
+  border-radius: var(--lk-radius);
+  background: var(--lk-band);
+  color: var(--lk-muted);
+  text-align: center;
+}
+.lp-look .kg-callout-card .kg-callout-text {
+  font-size: 18px;
+  line-height: 1.95;
+}
+.lp-look .kg-callout-card .kg-callout-text :is(strong, b):first-child {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-synthesis: none;
+  font-size: var(--lk-h2-size);
+  line-height: 1.55;
+  color: var(--lk-ink);
+}
+.lp-look .kg-callout-card .kg-callout-text :is(strong, b):first-child + br {
+  display: none;
+}
+
+/* ---------- FAQ: toggle cards ---------- */
+body.plp-landing .lp-page.lp-look .lp-content > .kg-toggle-card {
+  margin-top: 12px;
+  padding: 16px 24px;
+  border: 1px solid var(--lk-card-border);
+  border-radius: var(--lk-radius-small);
+  background: var(--lk-card);
+  box-shadow: var(--lk-card-shadow);
+}
+body.plp-landing .lp-page.lp-look .lp-content > h2 + .kg-toggle-card {
+  margin-top: 32px;
+}
+.plp-landing .lp-look .kg-toggle-card .kg-toggle-heading-text {
+  font-size: 21px;
+  color: var(--lk-ink);
+}
+.plp-landing .lp-look .kg-toggle-card p {
+  color: var(--lk-muted);
+}
+.plp-landing .lp-look .kg-toggle-card-icon {
+  color: var(--lk-ink);
+}
+.plp-landing .lp-look .kg-toggle-card-icon svg {
+  color: inherit;
+}
+
+/* ---------- Audio and file cards for uploaded media ---------- */
+body.plp-landing .lp-page.lp-look .lp-content > :is(.kg-audio-card, .kg-file-card) {
+  margin-top: 32px;
+}
+.plp-landing .lp-look .kg-audio-card {
+  min-height: 0;
+  padding: 16px;
+  gap: 4px;
+  border: 1px solid var(--lk-card-border);
+  border-radius: var(--lk-radius);
+  background: var(--lk-card);
+  box-shadow: var(--lk-card-shadow);
+  color: var(--lk-ink);
+}
+.plp-landing .lp-look .kg-audio-thumbnail {
+  border-radius: var(--lk-radius-small);
+}
+.plp-landing .lp-look .kg-audio-thumbnail.placeholder {
+  background: var(--lk-accent);
+}
+.plp-landing .lp-look .kg-audio-title {
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-size: 21px;
+  line-height: 1.6;
+  color: var(--lk-ink);
+}
+.plp-landing .lp-look .kg-audio-player {
+  color: var(--lk-muted);
+}
+.plp-landing .lp-look .kg-audio-play-icon,
+.plp-landing .lp-look .kg-audio-pause-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lk-accent);
+  box-shadow: var(--lk-button-shadow);
+}
+.plp-landing .lp-look .kg-audio-play-icon.kg-audio-hide,
+.plp-landing .lp-look .kg-audio-pause-icon.kg-audio-hide {
+  display: none;
+}
+.plp-landing .lp-look .kg-audio-play-icon svg,
+.plp-landing .lp-look .kg-audio-pause-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: #fff;
+  color: #fff;
+}
+.plp-landing .lp-look .kg-audio-seek-slider::before {
+  background: var(--lk-accent);
+}
+.plp-landing .lp-look .kg-audio-seek-slider::-webkit-slider-thumb {
+  background: var(--lk-accent);
+}
+.plp-landing .lp-look .kg-file-card-container {
+  padding: 20px 24px;
+  border: 1px solid var(--lk-card-border);
+  border-radius: var(--lk-radius);
+  background: var(--lk-card);
+  box-shadow: var(--lk-card-shadow);
+  color: var(--lk-ink);
+}
+.plp-landing .lp-look .kg-file-card-title {
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-size: 21px;
+}
+.plp-landing .lp-look .kg-file-card-icon,
+.plp-landing .lp-look .kg-file-card-icon svg {
+  color: var(--lk-accent-text);
+}
+.plp-landing .lp-look .kg-file-card-icon::before {
+  background: var(--lk-accent-soft);
+  opacity: 1;
+}
+.lp-look .lp-content > .kg-image-card img {
+  border-radius: var(--lk-radius);
+}
+
+/* ---------- Closing band: paragraph + centered button card ---------- */
+body.plp-landing .lp-page.lp-look .lp-content > p:has(+ .kg-button-card.kg-align-center) {
+  margin-top: var(--lk-section);
+  padding-top: clamp(56px, 8vw, 96px);
+  font-family: var(--lp-display);
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--lk-closing-ink);
+  border-image: linear-gradient(var(--lk-closing-bg) 0 0) fill 0 / / 0 100vmax;
+}
+body.plp-landing .lp-page.lp-look .lp-content > .kg-button-card.kg-align-center {
+  margin-top: 0;
+  padding: 8px 0 clamp(64px, 9vw, 104px);
+  border-image: linear-gradient(var(--lk-closing-bg) 0 0) fill 0 / / 0 100vmax;
+}
+body.plp-landing .lp-page.lp-look .lp-content > .kg-button-card.kg-align-center:last-child {
+  margin-bottom: 0;
+}
+body.plp-landing .lp-page.lp-look .lp-content > p:has(+ .kg-button-card.kg-align-center) + .kg-button-card .kg-btn {
+  min-height: 60px;
+  padding-inline: 40px;
+  font-size: 23px;
+}
+
+/* ---------- Editorial details ---------- */
+.lp-look-editorial .lp-content {
+  --lk-read-start: calc((100% - var(--lk-w-wide)) / 2);
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > :is(h3, p, ul, blockquote, .kg-toggle-card, .kg-audio-card, .kg-file-card):not(:has(+ .kg-button-card.kg-align-center)) {
+  margin-left: var(--lk-read-start);
+  margin-right: calc(100% - var(--lk-read-start) - var(--lk-w-read));
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > h2 {
+  width: var(--lk-w-wide);
+  margin-inline: var(--lk-read-start);
+  padding-top: 28px;
+  border-top: 1px solid var(--lk-rule);
+}
+/* Card runs start at the left edge, in line with the headings. */
+body.plp-landing .lp-page.lp-look-editorial .lp-content {
+  justify-content: flex-start;
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > .kg-product-card:not(.kg-product-card + .kg-product-card) {
+  margin-left: var(--lk-read-start);
+}
+.lp-look-editorial .kg-header-card-subheading strong {
+  color: var(--lk-accent-text);
+}
+.plp-landing:has(.lp-look-editorial) .lp-navigation {
+  border-bottom: 1px solid var(--lk-rule);
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > .kg-header-card.kg-v2 .kg-header-card-content {
+  padding-block: clamp(20px, calc(6 * var(--lk-vh)), 96px);
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > .kg-header-card.kg-v2 picture {
+  border-radius: 0;
+}
+.lp-look-editorial .lp-content > ol > li {
+  border-width: 1px 0 0;
+  padding-inline: 0;
+  background: none;
+}
+.lp-look-editorial .lp-content > ol > li::before {
+  font-size: 64px;
+  -webkit-text-stroke: 1.5px var(--lk-accent);
+  color: transparent;
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > .kg-toggle-card {
+  margin-top: 0;
+  padding-inline: 0;
+  border-width: 0 0 1px;
+  border-color: rgb(17 17 17 / 0.18);
+  background: none;
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > h2 + .kg-toggle-card {
+  margin-top: 20px;
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > .kg-callout-card {
+  background: #111;
+  color: rgb(255 255 255 / 0.78);
+  border: 0;
+  text-align: left;
+  justify-content: flex-start;
+  width: var(--lk-w-wide);
+  margin-inline: calc((100% - var(--lk-w-wide)) / 2);
+}
+body.plp-landing .lp-page.lp-look-editorial .kg-callout-card .kg-callout-text {
+  max-width: 760px;
+}
+body.plp-landing .lp-page.lp-look-editorial .kg-callout-card .kg-callout-text :is(strong, b):first-child {
+  color: #fff;
+}
+.plp-landing .lp-look-editorial .kg-product-card:has(.kg-product-card-image) .kg-product-card-container {
+  border: 0;
+  padding: 0 0 12px;
+}
+.plp-landing .lp-look-editorial .kg-product-card:has(.kg-product-card-image) :is(.kg-product-card-title-container, .kg-product-card-description) {
+  padding-inline: 0;
+}
+body.plp-landing .lp-look-editorial .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button {
+  margin-inline: 0;
+}
+.plp-landing .lp-look-editorial .kg-product-card:not(:has(.kg-product-card-image)) .kg-product-card-container {
+  border-top-width: 4px;
+}
+.plp-landing .lp-look-editorial .kg-product-card:not(:has(.kg-product-card-image)) .kg-product-card-container::before {
+  border-radius: 0;
+  background: none;
+  border: 1px solid var(--lk-rule);
+}
+body.plp-landing .lp-page.lp-look-editorial .lp-content > p:has(+ .kg-button-card.kg-align-center) + .kg-button-card .kg-btn:hover {
+  background: #fff !important;
+  color: #111 !important;
+}
+
+/* ---------- Night details ---------- */
+.plp-landing .lp-look-night .kg-product-card .kg-product-card-container,
+.lp-look-night .lp-content > ol > li,
+body.plp-landing .lp-page.lp-look-night .lp-content > .kg-toggle-card {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+body.plp-landing .lp-look-night .kg-product-card:not(:has(.kg-product-card-image)):has(a[href*="#paperback"]):not(:has(a:is([href*=".pdf" i], [href*="#pdf"], [href*="#audio"]))) a.kg-product-card-button {
+  background: var(--lk-accent);
+  border-color: var(--lk-accent);
+  color: #fff;
+}
+body.plp-landing .lp-look-night .kg-product-card:not(:has(.kg-product-card-image)):has(a[href*="#paperback"]):not(:has(a:is([href*=".pdf" i], [href*="#pdf"], [href*="#audio"]))) a.kg-product-card-button:hover {
+  background: var(--lk-accent-hover);
+  border-color: var(--lk-accent-hover);
+}
+.lp-look-night .kg-header-card-subheading > a:last-child {
+  background: rgb(255 255 255 / 0.04);
+}
+.plp-landing .lp-look-night .kg-toggle-card-icon svg path {
+  stroke: currentColor;
+}
+
+/* ---------- Showcase details ---------- */
+/* Every header card is a full-width section; mockups float without a stage. */
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 + .kg-header-card {
+  margin-top: 0;
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 .kg-header-card-content {
+  width: var(--lk-w-wide);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  padding-block: clamp(28px, calc(8 * var(--lk-vh)), 120px);
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2.kg-swapped .kg-header-card-content {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 picture {
+  max-width: 600px;
+  aspect-ratio: auto;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 .kg-header-card-image {
+  height: auto;
+  max-height: min(560px, calc(64 * var(--lk-vh)));
+  transform: none;
+}
+body.plp-landing .lp-page.lp-look-showcase .kg-header-card.kg-v2 .kg-header-card-heading {
+  font-size: clamp(34px, 3.6vw, 52px);
+}
+body.plp-landing .lp-page.lp-look-showcase .kg-header-card.kg-v2 .kg-header-card-subheading {
+  opacity: 0.86;
+}
+.lp-look-showcase .kg-header-card-subheading :is(strong, b) {
+  color: inherit;
+}
+body.plp-landing .lp-page.lp-look-showcase .kg-header-card.kg-v2 .kg-header-card-button:hover {
+  filter: brightness(0.9);
+}
+.lp-look-showcase .kg-header-card-subheading > a:last-child {
+  background: rgb(255 255 255 / 0.7);
+  border-color: rgb(0 0 0 / 0.12);
+  box-shadow: none;
+}
+/* The opening section: a large book mockup over an angled, tinted field. */
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:first-child {
+  clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
+  padding-bottom: clamp(40px, calc(8 * var(--lk-vh)), 96px);
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-heading {
+  font-size: calc(var(--lk-display-size) * var(--lk-title-scale));
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:first-child picture {
+  max-width: 700px;
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-image {
+  max-height: min(660px, calc(72 * var(--lk-vh)));
+}
+/* The closing section: a header card without an image becomes a rounded panel. */
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:not(:has(picture)):not(:first-child) {
+  width: var(--lk-w-wide);
+  margin: var(--lk-section) calc((100% - var(--lk-w-wide)) / 2) clamp(40px, 5vw, 64px);
+  border-radius: calc(var(--lk-radius) + 8px);
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:not(:has(picture)):not(:first-child) .kg-header-card-content {
+  width: auto;
+  padding: clamp(40px, 5vw, 64px) clamp(24px, 6vw, 96px);
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:not(:has(picture)):not(:first-child) .kg-header-card-text {
+  align-items: center;
+  text-align: center;
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:not(:has(picture)):not(:first-child) :is(.kg-header-card-heading, .kg-header-card-subheading) {
+  text-align: center;
+  max-width: 24ch;
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:not(:has(picture)):not(:first-child) .kg-header-card-subheading {
+  max-width: 52ch;
+}
+/* FAQ rows use rounded corners and a plus icon. */
+.plp-landing .lp-look-showcase .kg-toggle-card-icon svg {
+  display: none;
+}
+.plp-landing .lp-look-showcase .kg-toggle-card-icon::before {
+  content: "+";
+  font: 400 28px/1 system-ui, sans-serif;
+  transition: transform 0.25s var(--lk-ease);
+}
+.plp-landing .lp-look-showcase .kg-toggle-card[data-kg-toggle-state="open"] .kg-toggle-card-icon::before {
+  transform: rotate(45deg);
+}
+body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-toggle-card {
+  border-radius: 28px;
+  padding-inline: 28px;
+}
+.plp-landing .lp-look-showcase .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 900px) {
+  body.plp-landing
+    .lp-page.lp-look
+    .lp-content
+    > .kg-header-card.kg-v2
+    .kg-header-card-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2 picture,
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2.kg-swapped picture {
+    order: 2;
+    max-width: 440px;
+  }
+}
+@media (max-width: 720px) {
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-product-card {
+    flex-basis: 100%;
+    max-width: var(--lk-w-read);
+    margin-top: 16px;
+  }
+  body.plp-landing .lp-page.lp-look .lp-content > h2 + .kg-product-card {
+    margin-top: 28px;
+  }
+  .plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) .kg-product-card-container {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 18px;
+    padding: 12px;
+  }
+  .plp-landing .lp-look .kg-product-card img.kg-product-card-image {
+    grid-row: 1 / 4;
+    margin: 0;
+  }
+  .plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) :is(.kg-product-card-title-container, .kg-product-card-description) {
+    padding-inline: 0;
+  }
+  body.plp-landing .lp-look .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button {
+    margin-inline: 0;
+  }
+  body.plp-landing .lp-page.lp-look-editorial .lp-content > :is(h3, p, ul, blockquote, .kg-toggle-card, .kg-audio-card, .kg-file-card):not(:has(+ .kg-button-card.kg-align-center)) {
+    margin-left: var(--lk-read-start);
+    margin-right: var(--lk-read-start);
+    width: var(--lk-w-wide);
+  }
+}
+@media (max-width: 600px) {
+  .plp-landing:has(.lp-look) {
+    --lk-gap: 14px;
+  }
+  body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2 .kg-header-card-heading {
+    font-size: calc(clamp(36px, 11vw, 52px) * var(--lk-title-scale));
+  }
+  body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2 .kg-header-card-subheading {
+    font-size: 17px;
+  }
+  body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2 .kg-header-card-button,
+  .lp-look .kg-header-card-subheading > a:last-child {
+    width: 100%;
+  }
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2 .kg-header-card-text {
+    padding-bottom: 72px;
+  }
+  .plp-landing .lp-look .kg-product-card .kg-product-card-container {
+    padding: 22px;
+  }
+  .plp-landing .lp-look .kg-product-card:not(:has(.kg-product-card-image)) .kg-product-card-container::after {
+    top: 35px;
+    left: 35px;
+  }
+  .plp-landing:has(.lp-look) .lp-navigation nav a:last-child {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 900px) {
+  body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 .kg-header-card-content,
+  body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2.kg-swapped .kg-header-card-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Format sections lead with their mockup; the opening keeps its buy button first. */
+  body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:not(:first-child) picture {
+    order: 0;
+    max-width: 420px;
+  }
+  /* Ghost pins swapped header text to the first row; let the order decide. */
+  body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 .kg-header-card-text {
+    grid-row: auto;
+  }
+  body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2 .kg-header-card-image {
+    max-height: 420px;
+  }
+  body.plp-landing .lp-page.lp-look-showcase .lp-content > .kg-header-card.kg-v2:first-child {
+    clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-look *,
+  .lp-look *::before,
+  .lp-look *::after {
+    transition: none !important;
+  }
+}
+
+/* ===================== Call-to-action cards (all looks) ===================== */
+/* Members-only download cards appear to signed-in members; the mockup looks
+   below also use call-to-action cards as their format cards. */
+body.plp-landing .lp-page.lp-look .lp-content > .kg-cta-card {
+  margin-top: 24px;
+  border: 1px solid var(--lk-card-border);
+  border-radius: var(--lk-radius);
+  background: var(--lk-card);
+  box-shadow: var(--lk-card-shadow);
+  color: var(--lk-ink);
+  overflow: hidden;
+}
+.lp-look .kg-cta-card .kg-cta-content {
+  padding: 24px;
+  gap: 20px;
+  border: 0;
+}
+.lp-look .kg-cta-card .kg-cta-text {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--lk-muted);
+}
+.lp-look .kg-cta-card .kg-cta-text p {
+  line-height: 1.85;
+}
+.lp-look .kg-cta-card .kg-cta-text p + p {
+  margin-top: 4px;
+}
+.lp-look .kg-cta-card .kg-cta-text p:first-child:has(> strong:only-child) {
+  font-family: var(--lp-display);
+  font-size: 24px;
+  line-height: 1.55;
+  color: var(--lk-ink);
+}
+.lp-look .kg-cta-card .kg-cta-text strong {
+  font-weight: var(--pp-title-weight, 400);
+}
+.lp-look .kg-cta-card .kg-cta-image-container img {
+  border-radius: 0;
+  object-fit: contain;
+}
+/* The other book layouts use image and CTA cards rather than header pictures. */
+.lp-look .kg-cta-card .kg-cta-image-container img,
+.lp-look .lp-content > .kg-image-card img {
+  transform-origin: 50% 85%;
+  transition: transform 240ms var(--lk-ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lp-look .kg-cta-card .kg-cta-image-container:hover img,
+  .lp-look .lp-content > .kg-image-card:hover img {
+    transform: scale(1.025);
+  }
+}
+.lp-look .kg-cta-card a.kg-cta-button {
+  min-height: 52px;
+  height: auto;
+  padding: 8px 26px;
+  border-radius: var(--lk-button-radius);
+  font-family: var(--lp-display);
+  font-size: 19px;
+  font-weight: var(--pp-title-weight, 400);
+  line-height: 1.5;
+  box-shadow: var(--lk-button-shadow);
+  transition: transform 0.18s var(--lk-ease), filter 0.18s ease;
+}
+.lp-look .kg-cta-card a.kg-cta-button:hover {
+  opacity: 1;
+  filter: brightness(0.92);
+}
+.lp-look .kg-cta-minimal .kg-cta-content {
+  align-items: center;
+}
+.lp-look .kg-cta-minimal .kg-cta-image-container img {
+  width: 112px;
+  height: 112px;
+}
+
+/* ============================ Download form ============================ */
+.lp-gate {
+  width: min(100% - 32px, 480px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #fffdfa;
+  color: #1d1b19;
+  box-shadow: 0 40px 100px -30px rgb(20 14 8 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.05);
+  font-family: var(--lp-body);
+  overflow: auto;
+}
+.lp-gate::backdrop {
+  background: rgb(24 18 12 / 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-gate[open] {
+    animation: lp-gate-in 0.28s var(--lk-ease, ease-out);
+  }
+  @keyframes lp-gate-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+}
+.lp-gate-body {
+  padding: 36px clamp(22px, 6vw, 40px) 30px;
+}
+.lp-gate-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #5c5752;
+  font: 400 28px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.lp-gate-close:hover {
+  background: rgb(0 0 0 / 0.05);
+}
+.lp-gate h2 {
+  margin: 0 36px 0 0;
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-size: 28px;
+  line-height: 1.55;
+}
+.lp-gate-intro {
+  margin: 8px 0 22px;
+  font-size: 16px;
+  line-height: 1.85;
+  color: #5c5752;
+}
+.lp-gate form {
+  display: grid;
+  gap: 16px;
+}
+.lp-gate-field {
+  display: grid;
+  gap: 6px;
+}
+.lp-gate-field label {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #1d1b19;
+}
+.lp-gate-field input {
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid #c9c3bb;
+  border-radius: 14px;
+  background: #fff;
+  color: #1d1b19;
+  font: 17px/1.6 var(--lp-body);
+}
+.lp-gate-field input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--lk-accent, #cf4c28) 55%, transparent);
+  outline-offset: 1px;
+  border-color: var(--lk-accent, #cf4c28);
+}
+.lp-gate-field input[aria-invalid="true"] {
+  border-color: #ab2639;
+}
+.lp-gate-field small {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6b655f;
+}
+.lp-gate-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+  cursor: pointer;
+}
+.lp-gate-check input {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin: 3px 0 0;
+  accent-color: #1d1b19;
+}
+.lp-gate-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+}
+.lp-gate-submit,
+.lp-gate-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #1d1b19;
+  color: #fff;
+  font: var(--pp-title-weight, 400) 21px/1.5 var(--lp-display);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.lp-gate-submit:hover,
+.lp-gate-link:hover {
+  background: #3a3632;
+  color: #fff;
+}
+.plp-landing .lp-gate a.lp-gate-link,
+.plp-landing .lp-gate a.lp-gate-link:is(:hover, :focus, :visited) {
+  color: #fff;
+  text-decoration: none;
+}
+.lp-gate-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.lp-gate-status:empty {
+  display: none;
+}
+.lp-gate-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fbeceb;
+  color: #8f1f2f;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.lp-gate-privacy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #6b655f;
+}
+.lp-gate-items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-gate-item {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #e6e0d8;
+  border-radius: 16px;
+  background: #fff;
+}
+.lp-gate-item strong {
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-size: 20px;
+  line-height: 1.55;
+}
+.lp-gate-item audio {
+  width: 100%;
+}
+.lp-gate :is(a, button, input, audio):focus-visible {
+  outline: 3px solid #1d1b19;
+  outline-offset: 3px;
+}
+
+/* ============================ Spotlight look ============================ */
+/* A centred launch page: big title on the book's tint, a large composite
+   mockup overlapping it, then formats as three cards with their own mockups. */
+.plp-landing:has(.lp-look-spotlight) {
+  --lk-paper: #ffffff;
+  --lk-band: #f6f6f7;
+  --lk-ink: #17171a;
+  --lk-muted: #5d5d66;
+  --lk-accent: #17171a;
+  --lk-accent-hover: #34343a;
+  --lk-accent-text: #17171a;
+  --lk-accent-soft: rgb(23 23 26 / 0.06);
+  --lk-card: #ffffff;
+  --lk-card-border: rgb(23 23 26 / 0.08);
+  --lk-card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 24px 48px -28px rgb(0 0 0 / 0.22);
+  --lk-card-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.05), 0 32px 56px -28px rgb(0 0 0 / 0.3);
+  --lk-radius: 28px;
+  --lk-radius-small: 18px;
+  --lk-button-radius: 999px;
+  --lk-button-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.5);
+  --lk-stage: transparent;
+  --lk-stage-shadow: none;
+  --lk-rule: rgb(23 23 26 / 0.12);
+  --lk-display-size: clamp(40px, min(6.4vw, calc(10 * var(--lk-vh))), 96px);
+  --lk-h2-size: clamp(30px, 3.2vw, 44px);
+  --lk-h2-align: center;
+  --lk-closing-bg: var(--lk-band);
+  --lk-closing-ink: var(--lk-ink);
+  --lk-number-color: rgb(23 23 26 / 0.18);
+}
+body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card.kg-v2:first-child {
+  width: 100%;
+  margin: 0;
+  padding: clamp(28px, calc(7 * var(--lk-vh)), 104px) 0 clamp(150px, 17vw, 260px);
+  background-image: radial-gradient(60% 70% at 50% 100%, rgb(255 255 255 / 0.85), transparent 70%);
+}
+body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-content {
+  width: var(--lk-w-mid);
+  margin-inline: auto;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-text {
+  align-items: center;
+  text-align: center;
+  padding-bottom: 76px;
+}
+body.plp-landing .lp-page.lp-look-spotlight .kg-header-card.kg-v2:first-child :is(.kg-header-card-heading, .kg-header-card-subheading) {
+  text-align: center;
+}
+body.plp-landing .lp-page.lp-look-spotlight .kg-header-card.kg-v2:first-child .kg-header-card-subheading {
+  max-width: 46ch;
+}
+body.plp-landing .lp-page.lp-look-spotlight .kg-header-card.kg-v2:first-child .kg-header-card-subheading > a:last-child {
+  left: 50%;
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.plp-landing .lp-page.lp-look-spotlight .kg-header-card.kg-v2:first-child .kg-header-card-subheading > a:last-child:hover {
+    transform: translateY(-1px);
+  }
+}
+body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card:first-child + .kg-image-card {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(-1 * clamp(130px, 15vw, 230px));
+}
+body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-image-card img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 640px;
+  margin-inline: auto;
+}
+body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-cta-card {
+  flex: 1 1 0;
+  width: auto;
+  min-width: min(100% - 2 * var(--lp-gutter), 260px);
+  max-width: calc((var(--lk-w-wide) - 2 * var(--lk-gap)) / 3);
+  margin: 36px 0 0;
+  text-align: center;
+  transition: box-shadow 0.3s var(--lk-ease), transform 0.3s var(--lk-ease);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-cta-card:hover {
+    box-shadow: var(--lk-card-shadow-hover);
+  }
+}
+.lp-look-spotlight .kg-cta-immersive .kg-cta-content {
+  padding: 0 0 28px;
+  gap: 0;
+}
+.lp-look-spotlight .kg-cta-immersive .kg-cta-image-container {
+  height: 250px;
+  padding: 22px 22px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--lk-band), color-mix(in srgb, var(--lk-band) 40%, #fff));
+}
+.lp-look-spotlight .kg-cta-immersive .kg-cta-image-container img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.lp-look-spotlight .kg-cta-immersive .kg-cta-content-inner {
+  padding: 22px 26px 0;
+  align-items: center;
+  gap: 16px;
+}
+.lp-look-spotlight .kg-cta-immersive.kg-cta-has-img a.kg-cta-button {
+  width: 100%;
+}
+
+/* ============================== Bento look ============================== */
+/* A twelve-column grid of rounded tiles on a quiet canvas. Format cards are
+   tiles: the first is large, the others stack beside it. */
+.plp-landing:has(.lp-look-bento) {
+  --lk-paper: #f2f1ee;
+  --lk-band: #ffffff;
+  --lk-ink: #18181a;
+  --lk-muted: #5c5b57;
+  --lk-accent: #18181a;
+  --lk-accent-hover: #34343a;
+  --lk-accent-text: #18181a;
+  --lk-accent-soft: rgb(24 24 26 / 0.06);
+  --lk-card: #ffffff;
+  --lk-card-border: transparent;
+  --lk-card-shadow: none;
+  --lk-card-shadow-hover: 0 22px 44px -28px rgb(0 0 0 / 0.3);
+  --lk-radius: 30px;
+  --lk-radius-small: 20px;
+  --lk-button-radius: 999px;
+  --lk-button-shadow: none;
+  --lk-stage: transparent;
+  --lk-stage-shadow: none;
+  --lk-rule: rgb(0 0 0 / 0.1);
+  --lk-display-size: clamp(36px, min(4.4vw, calc(8.5 * var(--lk-vh))), 64px);
+  --lk-h2-size: clamp(28px, 2.8vw, 38px);
+  --lk-h2-align: left;
+  --lk-closing-bg: #ffffff;
+  --lk-closing-ink: var(--lk-ink);
+  --lk-number-color: rgb(0 0 0 / 0.16);
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  width: var(--lk-w-wide);
+  margin: clamp(8px, 1.5vw, 20px) auto 0;
+}
+/* Text rows take a whole grid row (so tiles never slot in beside them) but
+   keep a reading width. */
+body.plp-landing .lp-page.lp-look-bento .lp-content > * {
+  grid-column: 1 / -1;
+  width: auto;
+  max-width: 760px;
+  margin: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > :is(.kg-header-card, .kg-image-card, ol, .kg-callout-card, .kg-cta-card, .kg-product-card) {
+  max-width: none;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > :is(.kg-header-card, .kg-image-card, ol, .kg-callout-card) {
+  grid-column: 1 / -1;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > h2 {
+  margin-top: 56px;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > :last-child {
+  margin-bottom: var(--lk-section);
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2 {
+  border-radius: calc(var(--lk-radius) + 6px);
+  overflow: hidden;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2 .kg-header-card-content {
+  padding: clamp(24px, calc(5 * var(--lk-vh)), 72px) clamp(32px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2 picture {
+  background: none;
+  box-shadow: none;
+  aspect-ratio: auto;
+  overflow: visible;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2 .kg-header-card-image {
+  height: auto;
+  max-height: min(560px, calc(62 * var(--lk-vh)));
+}
+/* Format tiles */
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-cta-card {
+  grid-column: span 5;
+  margin: 0;
+  border-radius: var(--lk-radius);
+  transition: box-shadow 0.3s var(--lk-ease);
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-cta-card:not(.kg-cta-card + .kg-cta-card) {
+  grid-column: 1 / span 7;
+  grid-row: span 2;
+}
+/* Exactly two formats: two equal tiles. One format: a full-width tile. */
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-cta-card:not(.kg-cta-card + .kg-cta-card):has(+ .kg-cta-card + :not(.kg-cta-card)) {
+  grid-column: 1 / span 6;
+  grid-row: span 1;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-cta-card:not(.kg-cta-card + .kg-cta-card):has(+ .kg-cta-card + :not(.kg-cta-card)) + .kg-cta-card {
+  grid-column: span 6;
+}
+.lp-look-bento .kg-cta-card:not(.kg-cta-card + .kg-cta-card):has(+ .kg-cta-card + :not(.kg-cta-card)) + .kg-cta-card.kg-cta-immersive .kg-cta-content {
+  flex-direction: column;
+  align-items: stretch;
+}
+.lp-look-bento .kg-cta-card:not(.kg-cta-card + .kg-cta-card):has(+ .kg-cta-card + :not(.kg-cta-card)) + .kg-cta-card.kg-cta-immersive .kg-cta-image-container {
+  flex: 1 1 auto;
+  height: auto;
+  max-height: none;
+  min-height: 180px;
+}
+.lp-look-bento .kg-cta-card:not(.kg-cta-card + .kg-cta-card):has(+ .kg-cta-card + :not(.kg-cta-card)) + .kg-cta-card.kg-cta-immersive .kg-cta-image-container img {
+  max-height: 300px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-cta-card:hover {
+    box-shadow: var(--lk-card-shadow-hover);
+  }
+}
+.lp-look-bento .kg-cta-immersive .kg-cta-content {
+  height: 100%;
+  padding: 28px;
+  gap: 18px;
+}
+.lp-look-bento .kg-cta-immersive .kg-cta-image-container {
+  flex: 1 1 auto;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--lk-radius) - 10px);
+  background: var(--lk-paper);
+}
+.lp-look-bento .kg-cta-immersive .kg-cta-image-container img {
+  width: auto;
+  height: auto;
+  max-width: 92%;
+  max-height: 420px;
+}
+/* Smaller tiles sit side by side: mockup left, text right. */
+.lp-look-bento .kg-cta-card.kg-cta-immersive:is(.kg-cta-card + .kg-cta-card) .kg-cta-content {
+  flex-direction: row;
+  align-items: center;
+}
+.lp-look-bento .kg-cta-card.kg-cta-immersive:is(.kg-cta-card + .kg-cta-card) .kg-cta-image-container {
+  flex: 0 0 42%;
+  min-height: 0;
+  height: 100%;
+  max-height: 260px;
+}
+.lp-look-bento .kg-cta-card.kg-cta-immersive:is(.kg-cta-card + .kg-cta-card) .kg-cta-image-container img {
+  max-height: 220px;
+}
+.lp-look-bento .kg-cta-card:not(.kg-cta-card + .kg-cta-card) .kg-cta-text p:first-child:has(> strong:only-child) {
+  font-size: clamp(26px, 2.4vw, 34px);
+}
+.lp-look-bento .kg-cta-immersive.kg-cta-has-img a.kg-cta-button {
+  width: max-content;
+  max-width: 100%;
+}
+/* The wide pair mockup with the closing line as its caption. */
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-image-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 24px;
+  padding: clamp(28px, 4vw, 56px);
+  border-radius: var(--lk-radius);
+  background: var(--lk-card);
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-image-card img {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+  border-radius: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-image-card figcaption {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0;
+  font-family: var(--lp-display);
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.65;
+  text-align: left;
+  color: var(--lk-ink);
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > ol {
+  margin: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-callout-card {
+  width: auto;
+  margin: 0;
+  background: var(--lk-card);
+  border: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-toggle-card {
+  margin: 0;
+  border: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-product-card {
+  grid-column: span 4;
+  max-width: none;
+  min-width: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-product-card .kg-product-card-container {
+  border: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2:not(:first-child) {
+  margin-top: 56px;
+}
+body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2:not(:first-child) .kg-header-card-text {
+  align-items: center;
+  text-align: center;
+  padding-bottom: 0;
+}
+body.plp-landing .lp-page.lp-look-bento .kg-header-card.kg-v2:not(:first-child) :is(.kg-header-card-heading, .kg-header-card-subheading) {
+  text-align: center;
+}
+
+/* ============================== Split look ============================== */
+/* On wide screens the cover mockup stays in view on the left while the
+   page scrolls on the right. Formats are compact rows with small mockups. */
+.plp-landing:has(.lp-look-split) {
+  --lk-paper: #ffffff;
+  --lk-band: #f5f3ef;
+  --lk-ink: #1a1917;
+  --lk-muted: #5e5b56;
+  --lk-accent: #1a1917;
+  --lk-accent-hover: #3a3734;
+  --lk-accent-text: #1a1917;
+  --lk-accent-soft: rgb(26 25 23 / 0.06);
+  --lk-card: #ffffff;
+  --lk-card-border: rgb(26 25 23 / 0.1);
+  --lk-card-shadow: none;
+  --lk-card-shadow-hover: 0 16px 36px -24px rgb(0 0 0 / 0.3);
+  --lk-radius: 20px;
+  --lk-radius-small: 14px;
+  --lk-button-radius: 12px;
+  --lk-button-shadow: none;
+  --lk-stage: transparent;
+  --lk-stage-shadow: none;
+  --lk-rule: rgb(26 25 23 / 0.12);
+  --lk-display-size: clamp(36px, min(4.4vw, calc(8.5 * var(--lk-vh))), 68px);
+  --lk-h2-size: clamp(26px, 2.4vw, 34px);
+  --lk-h2-align: left;
+  --lk-closing-bg: var(--lk-band);
+  --lk-closing-ink: var(--lk-ink);
+  --lk-number-color: rgb(26 25 23 / 0.2);
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child {
+  display: grid;
+  place-items: center;
+  padding: clamp(28px, 5vw, 64px);
+  background: radial-gradient(70% 60% at 50% 45%, #ffffff, var(--lk-band) 75%);
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child img {
+  width: auto;
+  max-width: 100%;
+  max-height: 460px;
+  object-fit: contain;
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > * {
+  order: 2;
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > .kg-header-card:nth-child(2) {
+  order: 0;
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child {
+  order: 1;
+  margin-top: 28px;
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > .kg-header-card.kg-v2 .kg-header-card-content {
+  padding: clamp(24px, calc(6 * var(--lk-vh)), 72px) 0 8px;
+}
+.lp-look-split .kg-cta-minimal {
+  border: 0;
+  border-top: 1px solid var(--lk-rule);
+  border-radius: 0;
+  background: none;
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > .kg-cta-card {
+  margin-top: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > h2 + .kg-cta-card {
+  margin-top: 24px;
+}
+.lp-look-split .kg-cta-minimal .kg-cta-content {
+  flex-direction: row;
+  padding: 20px 0;
+  gap: 22px;
+}
+.lp-look-split .kg-cta-minimal .kg-cta-image-container img {
+  width: 132px;
+  height: 104px;
+}
+.lp-look-split .kg-cta-minimal .kg-cta-content-inner {
+  gap: 12px;
+}
+.lp-look-split .kg-cta-card a.kg-cta-button {
+  min-height: 46px;
+  font-size: 18px;
+  padding: 6px 22px;
+}
+body.plp-landing .lp-page.lp-look-split .lp-content > ol {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Related books as compact rows in the narrow column. */
+body.plp-landing .lp-page.lp-look-split .lp-content > .kg-product-card {
+  flex-basis: 100%;
+  max-width: var(--lk-w-read);
+  margin-top: 14px;
+}
+.plp-landing .lp-look-split .kg-product-card:has(.kg-product-card-image) .kg-product-card-container {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: 18px;
+  padding: 12px;
+}
+.plp-landing .lp-look-split .kg-product-card img.kg-product-card-image {
+  grid-row: 1 / 4;
+  margin: 0;
+}
+.plp-landing .lp-look-split .kg-product-card:has(.kg-product-card-image) :is(.kg-product-card-title-container, .kg-product-card-description) {
+  padding-inline: 0;
+}
+body.plp-landing .lp-look-split .kg-product-card:has(.kg-product-card-image) a.kg-product-card-button {
+  margin-inline: 0;
+}
+@media (min-width: 1000px) {
+  body.plp-landing .lp-page.lp-look-split .lp-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(40px, 5vw, 88px);
+    align-items: start;
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > :is(*, ol, .kg-callout-card, .kg-width-wide, .kg-header-card, .kg-cta-card, .kg-toggle-card, .kg-product-card) {
+    grid-column: 2;
+    width: auto;
+    max-width: 620px;
+    margin-left: 0;
+    margin-right: var(--lp-gutter);
+    order: 0;
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child {
+    grid-column: 1;
+    grid-row: 1 / span 120;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-width: none;
+    margin: 0;
+    padding: clamp(40px, 5vw, 80px);
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child img {
+    max-height: 78vh;
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-header-card.kg-v2 {
+    margin-top: 0;
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > p:has(+ .kg-button-card) {
+    margin-top: 56px;
+  }
+}
+
+/* ===================== Mockup looks: tablet and phone ===================== */
+@media (max-width: 900px) {
+  body.plp-landing .lp-page.lp-look-bento .lp-content > *,
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-cta-card:not(.kg-cta-card + .kg-cta-card),
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-cta-card:not(.kg-cta-card + .kg-cta-card):has(+ .kg-cta-card + :not(.kg-cta-card)) + .kg-cta-card {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-product-card {
+    grid-column: span 6;
+  }
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-image-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-image-card :is(img, figcaption) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2 .kg-header-card-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-cta-card {
+    flex-basis: 100%;
+    max-width: var(--lk-w-read);
+    margin-top: 18px;
+  }
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-product-card {
+    grid-column: 1 / -1;
+  }
+  .lp-look-bento .kg-cta-card.kg-cta-immersive:is(.kg-cta-card + .kg-cta-card) .kg-cta-content {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lp-look-bento .kg-cta-card.kg-cta-immersive:is(.kg-cta-card + .kg-cta-card) .kg-cta-image-container {
+    flex-basis: auto;
+    height: 200px;
+  }
+}
+@media (max-width: 600px) {
+  .lp-look .kg-cta-minimal .kg-cta-content,
+  .lp-look-split .kg-cta-minimal .kg-cta-content {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  .lp-look-split .kg-cta-minimal .kg-cta-image-container img,
+  .lp-look .kg-cta-minimal .kg-cta-image-container img {
+    width: 88px;
+    height: 88px;
+  }
+  .lp-gate-body {
+    padding-top: 30px;
+  }
+}
+@media (max-width: 600px) {
+  /* Long Khmer titles: keep the buy button on the first phone screen. */
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2 .kg-header-card-content {
+    padding: 26px 22px 30px;
+    gap: 24px;
+  }
+  body.plp-landing .lp-page.lp-look-bento .kg-header-card.kg-v2 .kg-header-card-heading {
+    font-size: calc(clamp(32px, 9vw, 40px) * var(--lk-title-scale));
+  }
+  body.plp-landing .lp-page.lp-look-bento .kg-header-card.kg-v2 .kg-header-card-subheading {
+    margin-top: 6px;
+  }
+  body.plp-landing .lp-page.lp-look-bento .kg-header-card.kg-v2 .kg-header-card-button {
+    margin-top: 20px;
+  }
+}
+
+/* ============================== Homepage ============================== */
+/* publication.example/: a newsletter signup page. The hero is Ghost's own
+   signup card (split, image right); benefits and books follow. */
+.plp-landing:has(.lp-look-home) {
+  --lk-paper: #ffffff;
+  --lk-band: #f7f4f1;
+  --lk-ink: #1d1b19;
+  --lk-muted: #5c5752;
+  --lk-accent: #c74725;
+  --lk-accent-hover: #ad3c1e;
+  --lk-accent-text: #b33e1e;
+  --lk-accent-soft: rgb(199 71 37 / 0.09);
+  --lk-card: #ffffff;
+  --lk-card-border: rgb(29 27 25 / 0.08);
+  --lk-card-shadow: 0 1px 2px rgb(60 30 15 / 0.04), 0 22px 44px -28px rgb(60 30 15 / 0.25);
+  --lk-card-shadow-hover: 0 2px 4px rgb(60 30 15 / 0.05), 0 30px 52px -28px rgb(60 30 15 / 0.32);
+  --lk-radius: 26px;
+  --lk-radius-small: 18px;
+  --lk-button-radius: 999px;
+  --lk-button-shadow: 0 10px 24px -12px rgb(199 71 37 / 0.6);
+  --lk-stage: #f3f1ee;
+  --lk-stage-shadow: none;
+  --lk-rule: rgb(29 27 25 / 0.12);
+  --lk-display-size: clamp(36px, min(4.4vw, calc(8.5 * var(--lk-vh))), 64px);
+  --lk-h2-size: clamp(30px, 3vw, 42px);
+  --lk-h2-align: center;
+  --lk-closing-bg: var(--lk-band);
+  --lk-closing-ink: var(--lk-ink);
+  --lk-number-color: rgb(199 71 37 / 0.35);
+}
+body.plp-landing .lp-page.lp-look-home .lp-content > .kg-signup-card {
+  width: 100%;
+  margin: 0;
+  background-image: radial-gradient(55% 80% at 78% 50%, rgb(255 255 255 / 0.9), transparent 70%);
+  color: var(--lk-ink);
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-content {
+  width: var(--lk-w-wide);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 3vw, 48px);
+  padding-block: clamp(32px, calc(8 * var(--lk-vh)), 112px);
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card.kg-layout-split .kg-signup-card-text {
+  padding: 0;
+  height: auto;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card-content .kg-signup-card-image {
+  width: 118%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: 600px;
+  margin-left: -6%;
+  padding: 0;
+  object-fit: contain;
+  background: none;
+  max-height: min(600px, calc(66 * var(--lk-vh)));
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card-content .kg-signup-card-image {
+    transition: transform 0.8s var(--lk-ease);
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card-content picture:hover .kg-signup-card-image {
+    transform: translateY(-6px);
+  }
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card h2.kg-signup-card-heading {
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-synthesis: none;
+  font-size: calc(var(--lk-display-size) * var(--lk-title-scale));
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-subheading {
+  max-width: 34em;
+  margin-top: 18px;
+  font-family: var(--lp-body);
+  font-size: clamp(17px, 1.35vw, 19px);
+  font-weight: 400;
+  line-height: 1.95;
+  color: #4f4a45 !important;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-form {
+  margin-top: 30px;
+  max-width: 540px;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-fields {
+  max-width: none;
+  padding: 6px;
+  border: 1px solid rgb(29 27 25 / 0.08);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 24px 48px -26px rgb(120 50 20 / 0.45), 0 2px 6px -2px rgb(120 50 20 / 0.12);
+  transition: box-shadow 0.2s ease;
+}
+/* One clear focus ring around the whole field, not a second one inside it. */
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-fields:focus-within {
+  box-shadow: 0 0 0 3px #c74725, 0 24px 48px -26px rgb(120 50 20 / 0.45);
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-input:focus-visible {
+  outline: none;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-input {
+  min-height: 52px;
+  height: auto;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font: 17px/1.6 var(--lp-body);
+  color: var(--lk-ink);
+  background: transparent;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-input::placeholder {
+  color: #8a837c;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-button {
+  flex: 0 0 auto;
+  min-height: 52px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-family: var(--lp-display);
+  font-weight: var(--pp-title-weight, 400);
+  font-size: 21px;
+  line-height: 1.5;
+  box-shadow: var(--lk-button-shadow);
+  transition: filter 0.18s ease, transform 0.18s var(--lk-ease);
+  cursor: pointer;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-button:hover {
+  opacity: 1;
+  filter: brightness(0.92);
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-button:focus-visible {
+  outline: 3px solid #1d1b19;
+  outline-offset: 3px;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-disclaimer {
+  margin: 14px 0 0 22px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #6b655f !important;
+  opacity: 1;
+}
+/* Ghost toggles .success and .error on the form after submitting. */
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-success {
+  padding: 14px 20px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 40px -26px rgb(34 102 61 / 0.6);
+  border: 1px solid rgb(34 102 61 / 0.25);
+  font-size: 17px;
+  line-height: 1.8;
+  color: #22663d !important;
+}
+body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-error {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #ab2639 !important;
+}
+/* Benefits and books */
+body.plp-landing .lp-page.lp-look-home .lp-content > ol {
+  margin-top: 40px;
+}
+.lp-look-home .lp-content > ol > li::before {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--lk-accent-soft);
+  font-size: 22px;
+  color: var(--lk-accent-text);
+}
+body.plp-landing .lp-page.lp-look-home .lp-content > .kg-product-card {
+  max-width: calc((var(--lk-w-wide) - 3 * var(--lk-gap)) / 4);
+  min-width: min(100% - 2 * var(--lp-gutter), 220px);
+}
+/* Bottom space on the container: a margin on the last card would stretch
+   the other cards in its row. */
+body.plp-landing .lp-page.lp-look-home .lp-content {
+  padding-bottom: var(--lk-section);
+}
+body.plp-landing .lp-page.lp-look-home .lp-content > :last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 900px) {
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 40px 48px;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card-content picture {
+    order: 2;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card.kg-swapped .kg-signup-card-text {
+    grid-row: auto;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card-content .kg-signup-card-image {
+    width: 100%;
+    margin-left: 0;
+    max-height: 320px;
+  }
+  body.plp-landing .lp-page.lp-look-home .lp-content > .kg-product-card {
+    max-width: calc((var(--lk-w-wide) - var(--lk-gap)) / 2);
+    min-width: min(100% - 2 * var(--lp-gutter), 160px);
+  }
+}
+@media (max-width: 600px) {
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card h2.kg-signup-card-heading {
+    font-size: clamp(34px, 10vw, 42px);
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-input {
+    padding-inline: 16px;
+    font-size: 16px;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-button {
+    padding: 0 20px;
+    font-size: 19px;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-disclaimer {
+    margin-left: 4px;
+  }
+}
+@media (max-width: 720px) {
+  body.plp-landing .lp-page.lp-look-home .lp-content > .kg-product-card {
+    max-width: var(--lk-w-read);
+  }
+}
+.lp-look-home .kg-product-card-description p,
+.lp-look-home .kg-signup-card-subheading,
+.lp-look-home .lp-content > ol > li {
+  text-wrap: pretty;
+}
+
+/* ============ Phones and tablets: hero image above the text ============ */
+/* The book (or shelf) comes first, sized so the main button still lands on
+   the first screen. Later rules here override the earlier ordering. */
+@media (max-width: 900px) {
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-content {
+    gap: 22px;
+  }
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2:first-child picture,
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2.kg-swapped:first-child picture {
+    order: 0;
+  }
+  /* Ghost pins swapped header text to the first row; let the order decide. */
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-text {
+    grid-row: auto;
+    order: 1;
+  }
+  body.plp-landing .lp-page.lp-look.lp-own-colors .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-image {
+    max-height: 340px;
+  }
+  /* Split: mockup panel, then the title and buttons. */
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child {
+    order: 0;
+    margin-top: 0;
+    padding-block: 20px 8px;
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-header-card:nth-child(2) {
+    order: 1;
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-header-card.kg-v2:nth-child(2) .kg-header-card-content {
+    padding-top: 12px;
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child img {
+    max-height: 340px;
+  }
+  /* Spotlight: the composite mockup first, overlapping the top of the tint. */
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card:first-child + .kg-image-card {
+    order: -1;
+    margin: 8px auto -84px;
+  }
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card.kg-v2:first-child {
+    padding: 100px 0 36px;
+  }
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-image-card img {
+    max-height: 300px;
+  }
+  /* Homepage: the shelf above the heading and form. */
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card-content picture {
+    order: 0;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card .kg-signup-card-content {
+    gap: 18px;
+    padding-block: 20px 44px;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card-content .kg-signup-card-image {
+    max-height: 260px;
+  }
+}
+@media (max-width: 600px) {
+  /* Square cover stages (Tactile, Editorial, Night). */
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2:first-child picture {
+    max-width: min(240px, 62vw);
+  }
+  body.plp-landing .lp-page.lp-look.lp-own-colors .lp-content > .kg-header-card.kg-v2:first-child picture {
+    max-width: none;
+  }
+  body.plp-landing .lp-page.lp-look .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-content {
+    padding-top: 12px;
+  }
+  body.plp-landing .lp-page.lp-look.lp-own-colors .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-image {
+    max-height: min(250px, 64vw);
+  }
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child img {
+    max-height: min(250px, 64vw);
+  }
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-image-card img {
+    max-height: min(230px, 60vw);
+  }
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card:first-child + .kg-image-card {
+    margin-bottom: -64px;
+  }
+  body.plp-landing .lp-page.lp-look-spotlight .lp-content > .kg-header-card.kg-v2:first-child {
+    padding-top: 80px;
+  }
+  body.plp-landing .lp-page.lp-look-home .kg-signup-card-content .kg-signup-card-image {
+    max-height: min(190px, 50vw);
+  }
+}
+@media (max-width: 900px) {
+  /* Square cover stages stay modest on tablets. */
+  body.plp-landing .lp-page.lp-look:not(.lp-own-colors) .lp-content > .kg-header-card.kg-v2:first-child picture {
+    max-width: min(340px, 62vw);
+  }
+}
+@media (max-width: 380px) {
+  /* Small phones (360×740 and similar). */
+  body.plp-landing .lp-page.lp-look:not(.lp-own-colors) .lp-content > .kg-header-card.kg-v2:first-child picture {
+    max-width: 180px;
+  }
+  body.plp-landing .lp-page.lp-look.lp-own-colors .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-image,
+  body.plp-landing .lp-page.lp-look-split .lp-content > .kg-image-card:first-child img {
+    max-height: 190px;
+  }
+  body.plp-landing .lp-page.lp-look-bento.lp-own-colors .lp-content > .kg-header-card.kg-v2:first-child .kg-header-card-image {
+    max-height: 150px;
+  }
+  body.plp-landing .lp-page.lp-look .kg-header-card.kg-v2:first-child .kg-header-card-subheading {
+    font-size: 16px;
+    line-height: 1.85;
+  }
+  body.plp-landing .lp-page.lp-look-bento .lp-content > .kg-header-card.kg-v2 .kg-header-card-content {
+    padding: 18px 18px 22px;
+    gap: 14px;
+  }
+}

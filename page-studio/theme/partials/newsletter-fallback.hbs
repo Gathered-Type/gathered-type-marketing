@@ -1,0 +1,22 @@
+<main id="main" class="lp-signup-page">
+    <div class="lp-signup-content">
+        <div class="kg-card kg-signup-card">
+            <div class="kg-signup-card-content">
+                <div class="kg-signup-card-text">
+                    <h1 class="kg-signup-card-heading">{{@site.title}}</h1>
+                    <p class="kg-signup-card-subheading">{{t "Subscribe for free to get new books and resources."}}</p>
+                    <form class="kg-signup-card-form" data-members-form="signup">
+                        <input type="hidden" data-members-label value="marketing-homepage">
+                        <div class="kg-signup-card-fields">
+                            <input class="kg-signup-card-input" id="email" data-members-email type="email" required>
+                            <button class="kg-signup-card-button" type="submit"><span class="kg-signup-card-button-default">{{t "Subscribe"}}</span><span class="kg-signup-card-button-loading">{{t "Sending…"}}</span></button>
+                        </div>
+                        <div class="kg-signup-card-success">{{t "Check your inbox and follow the link to confirm your subscription."}}</div>
+                        <div class="kg-signup-card-error" data-members-error></div>
+                    </form>
+                    <p class="kg-signup-card-disclaimer">{{t "We’ll send a confirmation email. You can unsubscribe at any time."}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

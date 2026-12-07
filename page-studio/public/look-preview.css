@@ -1,0 +1,122 @@
+dialog.plp-look-preview {
+  color-scheme: light;
+  width: min(1120px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #15171a;
+  box-shadow: 0 20px 80px #15171a33;
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+.plp-look-preview[open] {
+  display: flex;
+  flex-direction: column;
+}
+.plp-look-preview::backdrop {
+  background: #15171ab3;
+}
+.plp-look-preview * {
+  box-sizing: border-box;
+}
+.plp-look-preview [hidden] {
+  display: none !important;
+}
+.plp-look-preview > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #dce0e4;
+}
+dialog.plp-look-preview h2 {
+  margin: 0;
+  color: #15171a;
+  font: 700 22px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.plp-look-preview header p {
+  margin: 6px 0 0;
+  color: #5f666e;
+  font: inherit;
+}
+.plp-look-preview button {
+  flex: none;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #bcc2c9;
+  border-radius: 6px;
+  background: #fff;
+  color: #15171a;
+  font: 600 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+.plp-look-preview button:hover {
+  background: #f6f7f8;
+}
+.plp-look-preview button:focus-visible {
+  outline: 2px solid #1264d4;
+  outline-offset: 3px;
+}
+.plp-look-preview-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f6f7f8;
+}
+.plp-look-preview-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plp-look-preview-body > p {
+  padding: 24px;
+  color: #ab2639;
+}
+@media (max-width: 700px) {
+  .plp-look-preview > header {
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+  }
+}
+.plp-look-preview .plp-social-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 24px;
+}
+.plp-look-preview .plp-social-actions :is(a, button) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #15171a;
+}
+.plp-look-preview .plp-social-actions button {
+  border: 1px solid #bcc2c9;
+  border-radius: 6px;
+  padding: 10px 16px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.plp-look-preview .plp-social-actions button:disabled {
+  background: #e6e8eb;
+  color: #6e7781;
+  cursor: default;
+}
+.plp-look-preview .plp-social-actions :focus-visible {
+  outline: 3px solid #1264d4;
+  outline-offset: 3px;
+}
+.plp-look-preview-body > .plp-social-status {
+  color: #5f666e;
+}
+.plp-look-preview-body > .plp-social-status[data-state="error"] {
+  color: #ab2639;
+}

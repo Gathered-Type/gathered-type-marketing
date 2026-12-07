@@ -1,0 +1,11 @@
+{{!< landing-base}}
+{{#contentFor "lookStyles"}}<link rel="stylesheet" href="{{asset "landing-looks.css"}}">
+<link rel="stylesheet" href="{{asset "landing-campaign-looks.css"}}">
+<script defer src="{{asset "landing-campaign.js"}}"></script>
+<script defer src="{{asset "landing-gate.js"}}"></script>{{/contentFor}}
+{{#post}}
+<main id="main" class="lp-page lp-look lp-look-storybook lp-look-campaign lp-own-colors{{#has tag="#lp-variant-b"}} lp-variant-b{{else}}{{#has tag="#lp-variant-c"}} lp-variant-c{{else}}{{#has tag="#lp-variant-a"}} lp-variant-a{{/has}}{{/has}}{{/has}}" data-page-slug="{{slug}}"{{#has tag="#english"}} lang="en"{{/has}}>
+    <h1 class="lp-visually-hidden">{{title}}</h1>
+    <div class="lp-content gh-content">{{content}}</div>
+</main>
+{{/post}}

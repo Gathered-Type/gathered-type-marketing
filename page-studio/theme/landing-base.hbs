@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="{{@site.locale}}" dir='{{t "ltr"}}'>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{meta_title}}</title>
+    {{ghost_head}}
+    {{> "gathered-type-typography"}}
+    <link rel="stylesheet" href="{{asset "landing.css"}}">
+    {{{block "lookStyles"}}}
+</head>
+<body class="{{body_class}} plp-landing{{#if @custom.alternate_brand}} plp-alternate-brand{{/if}}">
+    <a class="lp-skip" href="#main">{{t "Skip to content"}}</a>
+    <header class="lp-navigation">
+        <a href="{{#if @custom.brand_home_url}}{{@custom.brand_home_url}}{{else}}{{@site.url}}{{/if}}" class="lp-brand" aria-label="{{@site.title}}">{{> "gathered-type-logo" loading="eager"}}</a>
+        <nav aria-label="{{t "Main links"}}">
+            <a href="{{#if @custom.brand_home_url}}{{@custom.brand_home_url}}{{else}}{{@site.url}}{{/if}}">{{t "Read articles"}}</a>
+            {{#if @custom.brand_shop_url}}<a href="{{@custom.brand_shop_url}}">{{t "Bookshop"}}</a>{{/if}}
+        </nav>
+    </header>
+    {{> "landing-gate-copy"}}
+    {{{body}}}
+    <footer class="lp-footer">
+        <div class="lp-footer-inner">
+            <a class="lp-brand" href="{{#if @custom.brand_home_url}}{{@custom.brand_home_url}}{{else}}{{@site.url}}{{/if}}" aria-label="{{@site.title}}">{{> "gathered-type-logo" loading="lazy"}}</a>
+            <p>{{#if @custom.alternate_brand}}{{t "Resources to read, learn, and share."}}{{else}}{{t "Khmer resources to read, learn, and share."}}{{/if}}</p>
+            {{#if @custom.brand_shop_url}}<a class="lp-footer-shop" href="{{@custom.brand_shop_url}}">{{t "Bookshop"}}</a>{{/if}}
+        </div>
+    </footer>
+    <script>
+    // Long Khmer hero titles step down a size (styles in landing-looks.css).
+    document.querySelectorAll('.lp-look .kg-header-card-heading').forEach(function (h) {
+        var n = h.textContent.trim().length;
+        if (n > 50) h.classList.add('lp-title-xlong');
+        else if (n > 24) h.classList.add('lp-title-long');
+    });
+    // Reuse the opening card's saved palette for accents outside native cards.
+    var campaignHero = document.querySelector('.lp-look-campaign .lp-content > .kg-header-card:first-child');
+    if (campaignHero) {
+        var campaignButton = campaignHero.querySelector('[data-button-color]');
+        var colorPattern = /^#[a-f0-9]{6}$/i;
+        if (colorPattern.test(campaignHero.dataset.backgroundColor)) {
+            document.body.style.setProperty('--campaign-tint', campaignHero.dataset.backgroundColor);
+        }
+        if (campaignButton && colorPattern.test(campaignButton.dataset.buttonColor)) {
+            document.body.style.setProperty('--campaign-accent', campaignButton.dataset.buttonColor);
+        }
+    }
+    </script>
+    {{> "landing-testimonials"}}
+    {{ghost_foot}}
+</body>
+</html>

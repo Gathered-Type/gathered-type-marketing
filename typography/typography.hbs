@@ -1,0 +1,55 @@
+{{!-- Google Fonts files are bundled locally; only selected faces are downloaded by browsers. --}}
+<link rel="stylesheet" href="{{asset "fonts/khmer/khmer-fonts.css"}}">
+<style>
+    :root {
+        {{#match @custom.title_font "Bayon"}}
+        --gh-font-heading: "Bayon", sans-serif;
+        --pp-font-heading: "Bayon", sans-serif;
+        --pp-title-weight: 400;
+        {{else match @custom.title_font "Kantumruy Pro"}}
+        --gh-font-heading: "Kantumruy Pro", sans-serif;
+        --pp-font-heading: "Kantumruy Pro", sans-serif;
+        --pp-title-weight: 600;
+        {{/match}}
+        {{#match @custom.body_font "Content"}}
+        --gh-font-body: "Content", sans-serif;
+        --pp-font-body: "Content", sans-serif;
+        {{else match @custom.body_font "Battambang"}}
+        --gh-font-body: "Battambang", sans-serif;
+        --pp-font-body: "Battambang", sans-serif;
+        {{/match}}
+    }
+    {{#match @custom.title_font "Bayon"}}
+    .gh-viewport :is(h1,h2,h3,h4,h5,h6,.is-title,.gh-site-title,.gh-navigation-logo,.gh-logo) {
+        font-family: var(--gh-font-heading);
+        font-weight: 400;
+        font-synthesis: none;
+        line-height: 1.55;
+        letter-spacing: 0;
+    }
+    {{else match @custom.title_font "Kantumruy Pro"}}
+    .gh-viewport :is(h1,h2,h3,h4,h5,h6,.is-title,.gh-site-title,.gh-navigation-logo,.gh-logo) {
+        font-family: var(--gh-font-heading);
+        font-weight: 600;
+        line-height: 1.55;
+        letter-spacing: 0;
+    }
+    {{/match}}
+    {{#match @custom.body_font "Content"}}
+    body, .gh-viewport :is(.is-body,.gh-navigation,.gh-footer,button,input,textarea,select) {
+        font-family: var(--gh-font-body);
+    }
+    .gh-content :is(p,li,blockquote), .gh-article-excerpt, .gh-footer-signup-subhead {
+        line-height: 1.9;
+        letter-spacing: 0;
+    }
+    {{else match @custom.body_font "Battambang"}}
+    body, .gh-viewport :is(.is-body,.gh-navigation,.gh-footer,button,input,textarea,select) {
+        font-family: var(--gh-font-body);
+    }
+    .gh-content :is(p,li,blockquote), .gh-article-excerpt, .gh-footer-signup-subhead {
+        line-height: 1.9;
+        letter-spacing: 0;
+    }
+    {{/match}}
+</style>

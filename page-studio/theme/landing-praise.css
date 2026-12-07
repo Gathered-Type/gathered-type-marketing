@@ -1,0 +1,141 @@
+/* Every selector requires the opt-in section created from native Ghost cards. */
+:where(.lp-testimonials) {
+  --praise-accent: var(--lk-accent-text, #a53b1e);
+  --praise-surface: var(--lk-card, #fff);
+  --praise-border: var(--lk-card-border, #e7e7ec);
+  --praise-radius: 8px;
+  --praise-ink: var(--lk-ink, #242329);
+  --praise-muted: var(--lk-muted, #61646e);
+}
+body.plp-landing main .gh-content > .lp-testimonials {
+  width: min(100%, var(--lk-w-read, 750px));
+  max-width: none;
+  margin: clamp(54px, 7vw, 102px) auto 0;
+  color: var(--praise-ink);
+}
+body.plp-landing .lp-testimonials > h2,
+body.plp-landing .lp-testimonials > h3 {
+  margin: 0 0 24px;
+  text-align: center;
+  color: inherit;
+}
+.lp-testimonials .lp-praise-track { display: grid; gap: 16px; }
+.lp-testimonials .lp-testimonial {
+  display: grid;
+  align-content: center;
+  gap: 19px;
+  margin: 0;
+  min-width: 0;
+  padding: clamp(26px, 5vw, 66px) clamp(16px, 5vw, 68px);
+  background: var(--praise-surface);
+  border: 1px solid var(--praise-border);
+  border-radius: var(--praise-radius);
+  color: var(--praise-ink);
+  text-align: center;
+}
+.lp-testimonials .lp-testimonial::before {
+  content: "“" / "";
+  display: block;
+  color: var(--praise-accent);
+  font: 48px/.7 Georgia, serif;
+}
+body.plp-landing .lp-testimonials .lp-testimonial blockquote {
+  padding: 0;
+  margin: 0;
+  color: var(--praise-ink);
+  border: 0;
+  background: transparent;
+  font: 400 17px/1.85 var(--lp-body, system-ui);
+  overflow-wrap: anywhere;
+}
+.lp-testimonials .lp-testimonial blockquote > p { margin: 0; }
+body.plp-landing .lp-testimonials .lp-testimonial-person {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  font: 400 14px/1.65 var(--lp-body, system-ui);
+  color: var(--praise-muted);
+  text-align: start;
+}
+.lp-testimonials .lp-testimonial-person :is(strong, small) { display: block; color: inherit; overflow-wrap: anywhere; }
+.lp-testimonials .lp-testimonial-person img {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.lp-testimonials.lp-praise .lp-praise-track {
+  gap: 0;
+  border: 1px solid var(--praise-border);
+  border-bottom: 0;
+  border-radius: var(--praise-radius) var(--praise-radius) 0 0;
+  overflow: clip;
+  background: var(--praise-surface);
+}
+.lp-testimonials.lp-praise .lp-testimonial { grid-area: 1 / 1; border: 0; padding-bottom: 30px; }
+.lp-testimonials.lp-praise .lp-testimonial[aria-hidden="true"] { visibility: hidden; }
+.lp-testimonials .lp-praise-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 0 4px 12px;
+  background: var(--praise-surface);
+  border: 1px solid var(--praise-border);
+  border-top: 0;
+  border-radius: 0 0 var(--praise-radius) var(--praise-radius);
+}
+.lp-testimonials .lp-praise-dots { display: flex; justify-content: center; flex-wrap: wrap; }
+.lp-testimonials .lp-praise-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--praise-accent);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font: 20px/1 system-ui;
+}
+.lp-testimonials .lp-praise-button[hidden] { display: none; }
+.lp-testimonials .lp-praise-button[aria-disabled="true"] { opacity: .65; cursor: default; }
+.lp-testimonials .lp-praise-button:focus-visible { outline: 2px solid var(--praise-accent); outline-offset: -4px; }
+.lp-testimonials .lp-praise-dots button::before { content: ""; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 50%; }
+.lp-testimonials .lp-praise-dots button[aria-current="true"]::before { background: currentColor; }
+.lp-testimonials .lp-praise-status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+.lp-look-launch .lp-testimonials { --praise-radius: 6px; }
+.lp-look-author .lp-testimonials { --praise-radius: 6px; }
+.lp-look-author .lp-testimonials .lp-testimonial-person img { width: 70px; height: 70px; }
+.lp-look-storybook .lp-testimonials { --praise-radius: 27px; --praise-surface: var(--story-paper, #fdfbf7); --praise-border: var(--story-edge, #e8e2d8); }
+.lp-look-tactile .lp-testimonials { --praise-radius: 26px; }
+.lp-look-tactile .lp-testimonials .lp-testimonial { box-shadow: var(--lk-card-shadow); }
+.lp-look-editorial .lp-testimonials { --praise-radius: 0; }
+.lp-look-editorial .lp-testimonials .lp-testimonial { text-align: left; border-width: 1px 0; }
+.lp-look-editorial .lp-testimonials .lp-testimonial-person { justify-content: start; }
+.lp-look-night .lp-testimonials { --praise-radius: 16px; }
+.lp-look-bento .lp-testimonials { --praise-radius: 24px; }
+.lp-look-spotlight .lp-testimonials { --praise-radius: 999px; }
+.lp-look-spotlight .lp-testimonials.lp-praise { --praise-radius: 28px; }
+.lp-look-split .lp-testimonials { --praise-radius: 0; }
+.lp-look-split .lp-testimonials .lp-testimonial { border-inline-start: 3px solid var(--praise-accent); }
+body.plp-landing .lp-look-showcase .gh-content > .lp-testimonials {
+  --praise-surface: var(--lk-band, #f4f2f1);
+  width: 100%;
+  padding: 56px max(var(--lp-gutter), calc((100% - 750px) / 2));
+  background: var(--praise-surface);
+}
+@media (min-width: 850px) {
+  body.plp-landing .lp-look-bento .gh-content > .lp-testimonials:has(.lp-testimonial + .lp-testimonial) { width: var(--lk-w-wide); }
+  .lp-look-bento .lp-testimonials:has(.lp-testimonial + .lp-testimonial) .lp-praise-track { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .lp-look-bento .lp-testimonials:has(.lp-testimonial + .lp-testimonial) .lp-testimonial { padding-inline: 23px; }
+}
+
+body.plp-landing :is(.lp-look-launch, .lp-look-author) .gh-content > .lp-testimonials { width: min(var(--lk-w-read), 590px); }
+body.plp-landing .lp-look-campaign .lp-testimonials > h2 { font-size: var(--lk-h2-size); }

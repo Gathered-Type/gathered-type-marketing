@@ -1,0 +1,51 @@
+# Apply after compose.yaml behind a host reverse proxy that terminates TLS.
+services:
+  ghost-db:
+    restart: unless-stopped
+  ghost:
+    restart: unless-stopped
+    environment:
+      url: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN to your HTTPS publication URL}
+      admin__url: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+      security__staffDeviceVerification: 'true'
+      mail__transport: SMTP
+      mail__options__host: ${SMTP_HOST:?Set SMTP_HOST}
+      mail__options__port: ${SMTP_PORT:-587}
+      mail__options__secure: ${SMTP_SECURE:-false}
+      mail__options__requireTLS: 'true'
+      mail__options__auth__user: ${SMTP_USER:?Set SMTP_USER}
+      mail__options__auth__pass: ${SMTP_PASSWORD:?Set SMTP_PASSWORD}
+      mail__from: ${SMTP_FROM:?Set SMTP_FROM}
+    build:
+      args:
+        BRAND_HOME_URL: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+    healthcheck:
+      test: [CMD, node, -e, "require('http').get('http://127.0.0.1:2368/ghost/api/admin/site/',{headers:{'X-Forwarded-Proto':'https'}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+
+  page-studio:
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+
+  contests:
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+      GHOST_ADMIN_KEY: ${LANDING_DOWNLOADS_ADMIN_KEY:-}
+      LANDING_DOWNLOADS_EXPORT_TOKEN: ${LANDING_DOWNLOADS_EXPORT_TOKEN:-}
+      LANDING_NEWSLETTER_NAME: ${LANDING_NEWSLETTER_NAME:-}
+      LANDING_TURNSTILE_SITE_KEY: ${LANDING_TURNSTILE_SITE_KEY:-}
+      LANDING_TURNSTILE_SECRET: ${LANDING_TURNSTILE_SECRET:-}
+
+  mailpit:
+    profiles: [local-mail]
+
+  proxy:
+    restart: unless-stopped
+    environment:
+      PUBLIC_SCHEME: https
+      PROXY_CLIENT_IP: "$$http_x_forwarded_for"
+
+networks:
+  default:
+    internal: false

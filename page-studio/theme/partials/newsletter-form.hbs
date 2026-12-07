@@ -1,0 +1,29 @@
+{{!-- Ghost's signup card prints an English placeholder, no label and a fixed
+      id="email". Give each field a localized label, placeholder and unique id. --}}
+<span id="lp-newsletter-copy" hidden data-email='{{t "Your email address"}}' data-error='{{t "The email could not be sent. Check the address and try again."}}'></span>
+<script>
+var signupCopy = document.getElementById('lp-newsletter-copy').dataset;
+document.querySelectorAll('.kg-signup-card-input').forEach(function (input, i) {
+    input.placeholder = signupCopy.email;
+    input.setAttribute('aria-label', signupCopy.email);
+    input.setAttribute('autocomplete', 'email');
+    if (i) input.id = 'email-' + (i + 1);
+    var form = input.closest('form');
+    var label = document.createElement('label');
+    label.className = 'lp-signup-label';
+    label.htmlFor = input.id;
+    label.textContent = signupCopy.email;
+    form.prepend(label);
+    form.querySelector('.kg-signup-card-success').setAttribute('role', 'status');
+    var error = form.querySelector('[data-members-error]');
+    error.setAttribute('role', 'alert');
+    var message = signupCopy.error;
+    new MutationObserver(function () {
+        if (error.textContent.trim() && error.textContent !== message) error.textContent = message;
+    }).observe(error, {childList:true, subtree:true, characterData:true});
+});
+</script>
+<noscript>
+    <style>.plp-newsletter .kg-signup-card .kg-signup-card-form {display:none !important}</style>
+    <p class="lp-signup-nojs">{{t "Enable JavaScript in your browser to subscribe."}}</p>
+</noscript>

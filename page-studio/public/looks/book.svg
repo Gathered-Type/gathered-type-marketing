@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="430" viewBox="0 0 640 430">
+  <title>Book landing layout outline</title>
+  <rect width="640" height="430" fill="#fff"/>
+  <g fill="#dce0e4"><rect x="32" y="22" width="70" height="14" rx="3"/><rect x="506" y="25" width="102" height="8" rx="3"/></g>
+  <rect x="32" y="60" width="270" height="260" fill="#f0eeeb"/>
+  <rect x="113" y="94" width="108" height="186" rx="2" fill="#c74725"/>
+  <path d="M124 94v186" stroke="#ad3c1e" stroke-width="2"/>
+  <g fill="#fff"><rect x="140" y="120" width="65" height="6" rx="2"/><rect x="140" y="132" width="52" height="6" rx="2"/></g>
+  <g fill="#15171a"><rect x="332" y="92" width="233" height="18" rx="3"/><rect x="332" y="120" width="178" height="18" rx="3"/></g>
+  <g fill="#bcc2c9"><rect x="332" y="164" width="241" height="8" rx="3"/><rect x="332" y="182" width="224" height="8" rx="3"/><rect x="332" y="200" width="156" height="8" rx="3"/></g>
+  <rect x="332" y="244" width="144" height="38" rx="2" fill="#c74725"/>
+  <rect x="362" y="259" width="84" height="8" rx="3" fill="#fff"/>
+  <rect x="130" y="356" width="218" height="14" rx="3" fill="#15171a"/>
+  <g fill="#dce0e4"><rect x="130" y="389" width="380" height="8" rx="3"/><rect x="130" y="406" width="330" height="8" rx="3"/></g>
+</svg>

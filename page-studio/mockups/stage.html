@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/typography/assets/khmer-fonts.css">
+<style>
+  html, body { margin: 0; background: transparent; }
+  body { font-family: "Content", sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; overflow: hidden; perspective: 3000px; }
+  .k-bayon { font-family: "Bayon", sans-serif; font-weight: 400; letter-spacing: 0; }
+  .s3 { position: absolute; transform-style: preserve-3d; }
+  /* A transparent outline makes Chrome anti-alias the edges of 3D faces. */
+  .face { position: absolute; backface-visibility: hidden; outline: 1px solid transparent; }
+  .blur { position: absolute; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<!-- installation materials -->
+<script>
+const coverSurfaces = new Map();
+const load = (src) => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src });
+const lum = (r, g, b) => 0.3 * r + 0.59 * g + 0.11 * b;
+const hex = (c) => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const rel = (c) => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * r + 0.7152 * g + 0.0722 * b };
+const contrast = (a, b) => { const [x, y] = [rel(a), rel(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) };
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const median = (v) => [...v].sort((p, q) => p - q)[v.length >> 1];
+const pct = (v, p) => [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * p))];
+const dataURL = (blob) => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob) });
+
+// Cut the flat front cover out of a square shop packshot.
+window.extractCover = async (src) => {
+  const img = await load(src), W = img.width, H = img.height;
+  const c = new OffscreenCanvas(W, H), x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, W, H).data, L = (i, j) => { const o = (j * W + i) * 4; return lum(d[o], d[o + 1], d[o + 2]) };
+  // The first sharp step from the background, scanning inward from each side.
+  const scan = (get, n) => { let a = 0, z = n - 1;
+    for (let i = 2; i < n - 3; i++) if (Math.abs(get(i + 2) - get(i - 1)) > 7) { a = i; break }
+    for (let i = n - 3; i > 2; i--) if (Math.abs(get(i - 2) - get(i + 1)) > 7) { z = i; break }
+    return [a, z] };
+  const rows = Array.from({ length: 9 }, (_, k) => scan(i => L(i, Math.round(H * (0.22 + k * 0.07))), W));
+  const cols = Array.from({ length: 7 }, (_, k) => scan(j => L(Math.round(W * (0.3 + k * 0.07)), j), H));
+  // Left: median (shadow and artwork both cause outliers). Right: the outer
+  // quartile, because pale covers barely differ from the background.
+  // Top: earliest. Bottom: earliest from below, above the drop shadow.
+  const inset = 3;
+  const found = (v, n) => v.filter(x => x > 5 && x < n - 6);
+  const box = [median(found(rows.map(r => r[0]), W)) + inset, Math.min(...found(cols.map(r => r[0]), H)) + inset,
+               pct(found(rows.map(r => r[1]), W), 0.75) - inset, Math.min(...found(cols.map(r => r[1]), H)) - inset];
+  // A sharp step close to the left edge means the packshot's own spine-edge
+  // strip was included (a pale sliver before the printed cover): drop it.
+  const midRows = Array.from({ length: 15 }, (_, k) => Math.round(box[1] + (box[3] - box[1]) * (0.15 + k * 0.05)));
+  const stepAt = (() => { const span = Math.round((box[2] - box[0]) * 0.06);
+    for (let i = box[0] + 2; i < box[0] + span; i++) {
+      const jumps = midRows.filter(j => Math.abs(L(i + 1, j) - L(i - 1, j)) > 60 && Math.abs(L(i + 6, j) - L(i - 1, j)) > 60).length;
+      if (jumps > midRows.length * 0.8) return i + 1;
+    } return 0 })();
+  if (stepAt) box[0] = stepAt + 1;
+  const w = box[2] - box[0], h = box[3] - box[1];
+  const out = new OffscreenCanvas(w, h), ox = out.getContext('2d'); ox.drawImage(img, box[0], box[1], w, h, 0, 0, w, h);
+  // Look for a hinge close to the spine and soften its shadow row by row.
+  // Preserve artwork that crosses the hinge.
+  const id = ox.getImageData(0, 0, w, h), p = id.data, l = (i, j) => { const o = (j * w + i) * 4; return lum(p[o], p[o + 1], p[o + 2]) };
+  const sample = []; for (let j = Math.round(h * 0.06); j < h * 0.94; j += 3) sample.push(j);
+  let crease = 0, best = 0;
+  for (let i = Math.round(w * 0.02); i < w * 0.09; i++) {
+    const score = sample.filter(j => l(i, j) < l(i - 3, j) - 2 && l(i, j) < l(i + 3, j) - 2).length / sample.length;
+    if (score > best) { best = score; crease = i }
+  }
+  if (best > 0.5) {
+    // One gain per column and channel: the median, over all rows, of the
+    // cover tone just past the score line divided by this column's tone.
+    // Rows with artwork are outliers; columns whose colour really differs
+    // (a printed band) fail the plausibility check and are left untouched.
+    const reference = (j, k) => { let v = 0; for (let i = crease + 3; i < crease + 9; i++) v += p[(j * w + i) * 4 + k]; return v / 6 };
+    for (let i = 0; i < crease - 1; i++) {
+      const gains = [0, 1, 2].map(k => {
+        const ratios = sample.map(j => reference(j, k) / Math.max(1, p[(j * w + i) * 4 + k])).filter(r => r > 0.75 && r < 1.4);
+        return ratios.length > sample.length * 0.7 ? median(ratios) * 0.97 : 1;
+      });
+      if (gains.some(g => g === 1)) continue;
+      for (let j = 0; j < h; j++) for (let k = 0; k < 3; k++) { const o = (j * w + i) * 4 + k; p[o] = Math.min(255, p[o] * gains[k]) }
+    }
+    // Soften the score line only where it is a thin dark line in this row,
+    // so lettering or a printed band that crosses it stays crisp.
+    for (let j = 0; j < h; j++) {
+      if (!(l(crease, j) < l(crease - 3, j) - 2 && l(crease, j) < l(crease + 3, j) - 2 && Math.abs(l(crease - 3, j) - l(crease + 3, j)) < 14)) continue;
+      for (let i = crease - 1; i <= crease + 1; i++) for (let k = 0; k < 3; k++) {
+        const o = (j * w + i) * 4 + k, a = p[(j * w + crease - 3) * 4 + k], b = p[(j * w + crease + 3) * 4 + k];
+        p[o] = p[o] + ((a + b) / 2 - p[o]) * 0.6;
+      }
+    }
+  }
+  ox.putImageData(id, 0, 0);
+  const cover = await dataURL(await out.convertToBlob({ type: 'image/webp', quality: 0.94 }));
+  coverSurfaces.set(cover,out);
+  return { cover, box, crease, aspect: w / h, ...analyse(p, w, h, Math.max(4, (best > 0.5 ? crease : Math.round(w * 0.04)) - 2)) };
+};
+
+// Colours from cover pixels: palette (accent, accessible button, tint),
+// the cover stock colour and the spine colour (the band beside the spine).
+const analyse = (p, w, h, bandEnd) => {
+  // Palette: the most prominent saturated hue on the cover.
+  const bins = Array.from({ length: 24 }, () => ({ n: 0, c: [0, 0, 0] }));
+  for (let o = 0; o < p.length; o += 16) {
+    const r = p[o], g = p[o + 1], b = p[o + 2], mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, lv = (mx + mn) / 2;
+    const s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * lv - 1));
+    if (s < 0.35 || lv < 0.18 || lv > 0.82) continue;
+    let hue; const R = r / 255, G = g / 255, B = b / 255, dl = mx - mn;
+    if (mx === R) hue = ((G - B) / dl) % 6; else if (mx === G) hue = (B - R) / dl + 2; else hue = (R - G) / dl + 4;
+    const bin = bins[Math.floor(((hue * 60 + 360) % 360) / 15)]; bin.n += s; bin.c = bin.c.map((v, i) => v + [r, g, b][i] * s);
+  }
+  const top = bins.reduce((m, b) => b.n > m.n ? b : m);
+  const accent = top.n ? top.c.map(v => v / top.n) : [207, 76, 40];
+  // Paper colour of the cover stock: the median colour of the whole cover
+  // edge band, used for the spine, the back and the wrap seen at page edges.
+  const edge = [[], [], []];
+  for (let j = 0; j < h; j += 3) for (const i of [Math.round(w * 0.05), Math.round(w * 0.5), w - 4]) for (let k = 0; k < 3; k++) edge[k].push(p[(j * w + i) * 4 + k]);
+  const stock = edge.map(median);
+  // The spine continues the adjacent band of the supplied cover.
+  const band = [[], [], []];
+  for (let j = Math.round(h * 0.05); j < h * 0.95; j += 2) for (let i = 1; i < bandEnd; i++) for (let k = 0; k < 3; k++) band[k].push(p[(j * w + i) * 4 + k]);
+  const spine = band.map(median);
+  return { stock: hex(stock), spine: hex(spine), palette: { ...paletteFrom(accent), authorDark: contrast(stock, [255, 255, 255]) >= 9 } };
+};
+const paletteFrom = (accent) => {
+  let button = accent; while (contrast(button, [255, 255, 255]) < 4.6) button = mix(button, [0, 0, 0], 0.06);
+  return { accent: hex(accent), button: hex(button), tint: hex(mix(accent, [255, 255, 255], 0.9)), deep: hex(mix(accent, [10, 10, 12], 0.78)) };
+};
+
+// A flat front cover as supplied for a new book (the wizard). It is used as
+// is, only scaled to at most 1600px tall, and analysed like a packshot.
+window.prepareCover = async (src) => {
+  const img = await load(src);
+  const scale = Math.min(1, 1600 / img.height), w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+  const out = new OffscreenCanvas(w, h), x = out.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
+  x.drawImage(img, 0, 0, w, h);
+  const p = x.getImageData(0, 0, w, h).data;
+  const cover = await dataURL(await out.convertToBlob({ type: 'image/webp', quality: 0.94 }));
+  coverSurfaces.set(cover,out);
+  return { cover, aspect: w / h, size: [w, h], ...analyse(p, w, h, Math.max(4, Math.round(w * 0.04) - 2)) };
+};
+// Recompute the palette from a chosen accent colour (#rrggbb).
+window.paletteFor = (accent) => paletteFrom(parseHex(accent));
+
+// ---------- Closed books: cover boards, inset paper and a rounded spine ----------
+// Every surface shares the scene's 3D camera. Geometry is in the cover's frame:
+// x runs spine to fore-edge, y top to bottom, z back to front.
+const pages = (dir, shade) => `background:
+  linear-gradient(${dir}, rgb(55 43 25 / .16), transparent 4%, transparent 94%, rgb(55 43 25 / .13)),
+  linear-gradient(rgb(32 28 19 / ${shade}),rgb(32 28 19 / ${shade})),
+  repeating-linear-gradient(${dir}, #f7f5ee 0 .48px, #e8e5dc .48px .68px, #f2f0e8 .68px 1.2px),#f4f1e9`;
+const spineMaps = new Map();
+// A single texture is wrapped around the curved spine. Rotating a horizontal
+// text run preserves Khmer shaping; CSS vertical writing distorts its marks.
+const spineMap = ({width,h,t,color,art,title,author,ink,cover}) => {
+  if (art) return art;
+  const key = JSON.stringify([width,h,t,color,title,author,ink,cover]);
+  if (spineMaps.has(key)) return spineMaps.get(key);
+  const H = 1600, W = Math.max(12,Math.round(width / h * H));
+  const canvas = document.createElement('canvas'); canvas.width=W; canvas.height=H;
+  const g = canvas.getContext('2d'); g.fillStyle=color; g.fillRect(0,0,W,H);
+  // Carry the cover's outermost colour band around the binding, including its
+  // top/bottom border colours. This is still a simulation, not printed artwork.
+  const front = coverSurfaces.get(cover);
+  if (front) {
+    // End colours carry around the boards, while the central label stays on a
+    // quiet cover-coloured field. Do not stretch faces/illustrations onto it.
+    g.globalAlpha=.65;
+    const band=front.height*.065, strip=Math.max(1,front.width*.02);
+    g.drawImage(front,0,0,strip,band,0,0,W,H*.065);
+    g.drawImage(front,0,front.height-band,strip,band,0,H*.935,W,H*.065);
+    g.globalAlpha=1;
+  }
+  if (title && t >= 22) {
+    const text = (value,centre,length,initial,family) => {
+      let size=initial;
+      g.font=`${size}px ${family}`;
+      const measured=g.measureText(value).width;
+      if (measured > length) size *= length/measured;
+      g.font=`${size}px ${family}`;
+      g.save(); g.translate(W*.5,centre); g.rotate(Math.PI/2);
+      g.fillStyle=ink; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText(value,0,0); g.restore();
+    };
+    text(title,H*.43,H*.54,Math.min(W*.3,H*.032),'Bayon, serif');
+    if (author) text(author,H*.81,H*.19,Math.min(W*.19,H*.016),'Content, sans-serif');
+  }
+  const url=canvas.toDataURL('image/png');
+  if (spineMaps.size >= 32) spineMaps.delete(spineMaps.keys().next().value);
+  spineMaps.set(key,url); return url;
+};
+const curvedSpine = ({h,t,cover,spine,hard,folded}) => {
+  const radius=Math.min(t*.24,h*(hard ? .012 : .006));
+  const count=48, points=Array.from({length:count+1},(_,i)=>{
+    const a=-Math.PI/2+i*Math.PI/count;
+    return [-radius*Math.cos(a),t*.5*Math.sin(a)];
+  });
+  const lengths=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1]));
+  const width=lengths.reduce((a,b)=>a+b,0);
+  const texture=spineMap({width,h,t,cover,...spine,...(folded?{art:null,title:'',author:''}:{})});
+  let offset=0;
+  const strips=lengths.map((length,i)=>{
+    const a=points[i],b=points[i+1],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+    const angle=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
+    // Sample one continuous light ramp across every facet. A constant shade
+    // per strip produces visible bands on a curved glossy surface.
+    const shade='linear-gradient(90deg,#0000004d 0%,#00000022 30%,#00000008 55%,#ffffff22 82%,#0000000d 100%)';
+    const html=`<div class="face" data-spine-segment style="outline:none;left:${x-length/2}px;top:0;width:${length+.45}px;height:${h}px;transform:translateZ(${z}px) rotateY(${angle*180/Math.PI}deg);background:${shade} ${-offset}px 0 / ${width}px ${h}px,url(${texture}) ${-offset}px 0 / ${width}px ${h}px"></div>`;
+    offset+=length;return html;
+  }).join('');
+  const caps=[0,h].map((y,i)=>{
+    const polygon=points.map(([x,z])=>`${(x+radius)/radius*100}% ${(i?-z:z)/t*100+50}%`).join(',');
+    return `<div class="face" data-spine-cap style="left:${-radius}px;top:${y-t/2}px;width:${radius}px;height:${t}px;transform:rotateX(${i?-90:90}deg);clip-path:polygon(${polygon});background:linear-gradient(${i?'#00000020,#00000020':'#ffffff20,#ffffff20'}),${spine.color}"></div>`;
+  }).join('');
+  return strips+caps;
+};
+const book = ({ w, h, t, cover, stock, tf, extra = '', spine = {}, overlay = '', binding = 'paperback', sourceCover = cover }) => {
+  const hard=['hardcover','cloth'].includes(binding), folded=['booklet','magazine'].includes(binding);
+  const board=hard ? Math.min(t*.33,h*.008) : Math.min(t*.12,h*.0009);
+  const inset=hard ? h*.006 : h*.0012;
+  const block=Math.max(.6,t-board*2-.5), r=hard?h*.005:h*.002;
+  const wrap=spine.color||stock;
+  const texture=''; // The baked material supplies the grain; do not add a synthetic grid.
+  const gloss=binding==='magazine' ? '.15' : '.055';
+  const hingeWidth=h*(hard ? .028 : .012);
+  const hingePoints=[[0,t/2-.45],[hingeWidth*.22,t/2],[hingeWidth*.48,t/2-(hard?1.9:.45)],[hingeWidth*.67,t/2-(hard ? .7 : .15)],[hingeWidth,t/2]];
+  const hinge=hingePoints.slice(1).map((b,i)=>{
+    const a=hingePoints[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const angle=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
+    const shade=angle>0?'#00000022':'#ffffff20';
+    return `<div class="face" data-hinge style="outline:none;left:${(a[0]+b[0])/2-length/2}px;top:0;width:${length+.3}px;height:${h}px;transform:translateZ(${(a[1]+b[1])/2}px) rotateY(${angle*180/Math.PI}deg);background:linear-gradient(${shade},${shade}),url(${cover}) ${-a[0]}px 0 / ${w}px ${h}px"></div>`;
+  }).join('');
+  const front=back=>{
+    const z=back?-t/2:t/2,centre=back?z+board/2:z-board/2;
+    // Wrapped board edges are real surfaces, not a dark outline painted on the
+    // cover. The inside face closes the gap around the inset page block.
+    return `<div class="face" data-cover-board style="inset:0;border-radius:${r*.4}px ${r}px ${r}px ${r*.4}px;transform:${back?'rotateY(180deg) ':''}translateZ(${t/2}px);${back?'':`clip-path:inset(0 0 0 ${hingeWidth-.1}px);`}background:${texture}linear-gradient(112deg,rgb(255 255 255 / ${gloss}),transparent 35%,transparent 70%,#0000000b),${back?wrap:`url(${cover}) 0 0 / 100% 100%`};box-shadow:inset 0 .7px .6px #ffffff35,inset -.65px 0 .65px #00000025">
+      ${!back&&overlay?`<div style="position:absolute;inset:0;overflow:hidden;border-radius:inherit">${overlay}</div>`:''}</div>
+      <div class="face" style="inset:${hard?1:0}px;transform:translateZ(${z+(back?board:-board)}px) ${back?'':'rotateY(180deg)'};background:${wrap};border-radius:${r}px"></div>
+      <div class="face" data-board-edge style="left:${w-board/2}px;top:0;width:${board}px;height:${h}px;transform:translateZ(${centre}px) rotateY(90deg);background:linear-gradient(90deg,#00000035,#ffffff28 40%,transparent),${wrap};border-radius:.6px"></div>
+      <div class="face" data-board-edge style="left:0;top:${-board/2}px;width:${w}px;height:${board}px;transform:translateZ(${centre}px) rotateX(90deg);background:linear-gradient(#ffffff4d,#0000000e),${wrap}"></div>
+      <div class="face" data-board-edge style="left:0;top:${h-board/2}px;width:${w}px;height:${board}px;transform:translateZ(${centre}px) rotateX(-90deg);background:linear-gradient(#00000025,#ffffff15),${wrap}"></div>`;
+  };
+  const headbands=hard&&block>6?[inset,h-inset].map((y,i)=>`<div class="face" data-headband style="left:1px;top:${y-block/2}px;width:${h*.035}px;height:${block}px;transform:rotateX(${i?-90:90}deg);background:repeating-linear-gradient(90deg,#d8d0b9 0 1px,#f5ecda 1px 2px,#777466 2px 2.5px);border-radius:1px"></div>`).join(''):'';
+  const staples=binding==='booklet'?[.28,.72].map(y=>`<div class="face" data-staple style="left:${-t/2-1}px;top:${h*y}px;width:${t+2}px;height:${h*.023}px;transform:translateX(${-Math.min(t*.24,h*.006)-.15}px) rotateY(-90deg);border-radius:1px;background:linear-gradient(90deg,#555,#eee,#777);box-shadow:0 1px 1px #0005"></div>`).join(''):'';
+  return `<div class="s3" data-binding="${binding}" data-thickness="${t}" style="left:50%;top:50%;width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform:${tf}">
+    ${front(false)}${front(true)}${hinge}
+    ${curvedSpine({h,t,cover:sourceCover,spine:{color:wrap,...spine},hard,folded})}${staples}
+    <div class="face" data-page-edge style="left:${w-inset-block/2}px;top:${inset}px;width:${block}px;height:${h-inset*2}px;transform:rotateY(90deg);${pages('90deg',.065)};border-radius:.8px"></div>
+    <div class="face" data-page-edge style="left:${inset}px;top:${inset-block/2}px;width:${w-inset*2}px;height:${block}px;transform:rotateX(90deg);${pages('180deg',0)}"></div>
+    <div class="face" data-page-edge style="left:${inset}px;top:${h-inset-block/2}px;width:${w-inset*2}px;height:${block}px;transform:rotateX(-90deg);${pages('0deg',.06)}"></div>
+    ${headbands}${extra}</div>`;
+};
+
+// ---------- A device slab: metal band built from thin layers ----------
+const slab = ({ w, h, r, depth, metal, rim }) => Array.from({ length: depth }, (_, k) =>
+  `<div class="face" style="inset:0;border-radius:${r}px;background:${k === 0 ? rim : metal};transform:translateZ(${-k - 0.5}px)"></div>`).join('');
+
+const icon = {
+  play: '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-weight="700">15</text></svg>',
+  fwd: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui" font-weight="700">15</text></svg>',
+  chevron: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg>',
+  status: '<svg viewBox="0 0 68 12" width="68" height="12"><g fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/><path d="M30 3.2a10 10 0 0 1 13 0l-1.4 1.5a8 8 0 0 0-10.2 0zM33 6.4a5.6 5.6 0 0 1 7 0L36.5 10z"/><rect x="47" y="1" width="19" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="49" y="3" width="13" height="6" rx="1.5"/></g></svg>',
+};
+// ---------- Shadows ----------
+// One light for every scene: upper left, slightly in front of the object.
+// Shadows are drawn on the actual floor (or cover) plane in the object's own
+// 3D frame, so perspective matches. Each object gets three layers: a tight
+// contact line where it touches, a cast shadow shaped from its outline that
+// fades with distance, and a faint wide ambient shadow.
+const INK = 'rgb(36 27 19 /';
+const SWEEP = [0.36, -0.1]; // floor offset per unit of height: right, slightly back
+const rot = ([x, y], deg) => { const a = deg * Math.PI / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)] };
+const add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k];
+const hull = (points) => {
+  const pts = points.map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [], upper = [];
+  for (const p of pts) { while (lower.length > 1 && cross(lower.at(-2), lower.at(-1), p) <= 0) lower.pop(); lower.push(p) }
+  for (const p of pts.reverse()) { while (upper.length > 1 && cross(upper.at(-2), upper.at(-1), p) <= 0) upper.pop(); upper.push(p) }
+  return lower.slice(0, -1).concat(upper.slice(0, -1));
+};
+const rect = ([cx, cy], w, h, deg = 0, grow = 0) =>
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => add([cx, cy], rot([sx * (w / 2 + grow), sy * (h / 2 + grow)], deg)));
+// A blurred polygon. `fade` (a direction) darkens the end nearest the object.
+const blot = (pts, { blur, alpha, fade }) => {
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const poly = pts.map(([x, y]) => `${(x - x0).toFixed(1)}px ${(y - y0).toFixed(1)}px`).join(',');
+  const angle = fade ? Math.atan2(fade[0], -fade[1]) * 180 / Math.PI : 0;
+  const fill = fade ? `linear-gradient(${angle.toFixed(1)}deg, ${INK} ${alpha}) 0%, ${INK} ${(alpha * 0.45).toFixed(3)}) 50%, ${INK} 0) 100%)` : `${INK} ${alpha})`;
+  return `<div style="position:absolute;left:${x0}px;top:${y0}px;width:${Math.max(...xs) - x0}px;height:${Math.max(...ys) - y0}px;filter:blur(${blur}px)">
+    <div style="position:absolute;inset:0;clip-path:polygon(${poly});background:${fill}"></div></div>`;
+};
+// A blurred rounded rectangle (for devices).
+const pad = ([cx, cy], w, h, r, deg, { blur, alpha, grow = 0 }) =>
+  `<div style="position:absolute;left:${cx - w / 2 - grow}px;top:${cy - h / 2 - grow}px;width:${w + grow * 2}px;height:${h + grow * 2}px;border-radius:${r + grow}px;transform:rotate(${deg}deg);background:${INK} ${alpha});filter:blur(${blur}px)"></div>`;
+// A horizontal plane (floor) in an object's frame: its y is the object's z.
+// Chrome sizes a 3D layer from its own box, so the plane gets a real size
+// centred on the object's base; shadows are positioned from that centre.
+const floorPlane = (left, top, children, size = 1600) =>
+  `<div style="position:absolute;left:${left - size / 2}px;top:${top - size / 2}px;width:${size}px;height:${size}px;transform:rotateX(90deg)">
+    <div style="position:absolute;left:50%;top:50%;width:0;height:0">${children}</div></div>`;
+// Shadows of an upright box (book or phone) standing on the floor. The key
+// light is a large softbox up, left and in front of the camera, so the shadow
+// falls right and behind: a soft fan, an occlusion pool around the base and a
+// crisp contact line. `turn` is the object's rotateY in degrees; the light is
+// fixed in view space, so its direction is turned into the object's frame.
+const standing = ({ w, h, z0, z1, turn = 0, contactInset = 0 }) => {
+  const a = -turn * Math.PI / 180, view = [1, -0.55]; // right, and away from the camera
+  const dir = [view[0] * Math.cos(a) + view[1] * Math.sin(a), -view[0] * Math.sin(a) + view[1] * Math.cos(a)];
+  const n = Math.hypot(...dir), d = [dir[0] / n, dir[1] / n], len = 0.34 * h;
+  const foot = [[-w / 2, z0], [w / 2, z0], [w / 2, z1], [-w / 2, z1]];
+  const contact = [[-w / 2 + contactInset, z0 - 1.5], [w / 2 - contactInset, z0 - 1.5], [w / 2 - contactInset, z1 + 1.5], [-w / 2 + contactInset, z1 + 1.5]];
+  const fan = (k) => hull([...foot, ...[-14, -5, 5, 14].flatMap(deg => { const v = rot(d, deg); return foot.map(p => add(p, v, len * k)) })]);
+  const pool = rect([d[0] * 26, (z0 + z1) / 2 + d[1] * 26], w + 30, z1 - z0 + 70);
+  return blot(pool, { blur: 24, alpha: 0.13 })
+    + blot(fan(1), { blur: 34, alpha: 0.16, fade: d })
+    + blot(fan(0.4), { blur: 15, alpha: 0.23, fade: d })
+    + blot(hull(contact), { blur: 2.5, alpha: 0.5 });
+};
+const parseHex = (c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+
+// ---------- Devices ----------
+const SILVER = 'linear-gradient(135deg,#f4f5f7 0%,#c9cbd0 22%,#eef0f2 38%,#a9acb2 58%,#dfe1e5 78%,#b8bbc0 100%)';
+const GRAPHITE = 'linear-gradient(90deg,#2b2c30 0%,#6d6f75 18%,#3a3b40 40%,#8a8c92 62%,#3d3e43 82%,#55575c 100%)';
+const tabletScreen = ({ cover, title, accent, bezel, r }) => `<div class="face" style="inset:${bezel}px;border-radius:${r - bezel + 4}px;overflow:hidden;background:#ececef;transform:translateZ(1px)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 22px 0;font:600 13px system-ui;color:#1c1c1e"><span>9:41</span>${icon.status}</div>
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 16px 12px;color:${accent};border-bottom:1px solid rgb(0 0 0 / .08);background:rgb(255 255 255 / .9)">
+      ${icon.chevron}<div class="k-bayon" style="flex:1;text-align:center;font-size:17px;line-height:1.5;color:#1c1c1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</div>${icon.share}</div>
+    <div style="position:absolute;inset:96px 0 54px;display:grid;place-items:center">
+      <img src="${cover}" style="height:100%;max-width:86%;object-fit:contain;box-shadow:0 1px 2px rgb(0 0 0 / .18),0 16px 34px rgb(0 0 0 / .22)"></div>
+    <div style="position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:4px 14px;border-radius:20px;background:rgb(0 0 0 / .55);color:#fff;font:600 12px 'Kantumruy Pro',sans-serif">PDF</div>
+  </div>
+  <div class="face" style="inset:${bezel}px;border-radius:${r - bezel + 4}px;transform:translateZ(1.5px);background:linear-gradient(122deg,rgb(255 255 255 / .22) 0%,rgb(255 255 255 / .05) 30%,transparent 46%)"></div>`;
+const phoneScreen = ({ cover, title, author, label, accent, r }) => {
+  const light = `color-mix(in srgb, ${accent} 55%, #fff)`;
+  return `<div class="face" style="inset:12px;border-radius:${r - 12}px;overflow:hidden;color:#fff;background:#0e0e10;transform:translateZ(1px)">
+    <div style="position:absolute;inset:-12%;background:url(${cover}) center/cover;filter:blur(34px) saturate(1.3);opacity:.7"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgb(0 0 0 / .1),rgb(0 0 0 / .62) 58%,rgb(0 0 0 / .82))"></div>
+    <div style="position:absolute;left:28px;right:28px;top:18px;display:flex;justify-content:space-between;align-items:center;font:600 14px system-ui"><span>9:41</span>${icon.status}</div>
+    <div style="position:absolute;left:50%;top:13px;width:116px;height:34px;margin-left:-58px;border-radius:20px;background:#000"></div>
+    <div style="position:absolute;inset:80px 34px 40px;display:flex;flex-direction:column;align-items:center;text-align:center">
+      <img src="${cover}" style="height:330px;max-width:290px;object-fit:contain;border-radius:3px;box-shadow:0 24px 50px rgb(0 0 0 / .55)">
+      <div style="margin-top:30px;font:600 13px/1.6 'Kantumruy Pro',sans-serif;color:${light}">${label}</div>
+      <div class="k-bayon" style="margin-top:4px;font-size:27px;line-height:1.5;max-width:300px">${title}</div>
+      <div style="margin-top:2px;font-size:15px;line-height:1.7;opacity:.72">${author}</div>
+      <div style="margin-top:24px;width:100%;height:5px;border-radius:5px;background:rgb(255 255 255 / .22)"><div style="width:32%;height:100%;border-radius:5px;background:${light}"></div></div>
+      <div style="margin-top:26px;display:flex;align-items:center;gap:40px">
+        <span style="opacity:.9">${icon.back}</span>
+        <span style="width:76px;height:76px;border-radius:50%;background:#fff;color:${accent};display:grid;place-items:center;padding-left:5px;box-shadow:0 10px 30px rgb(0 0 0 / .35)">${icon.play}</span>
+        <span style="opacity:.9">${icon.fwd}</span>
+      </div>
+    </div></div>
+  <div class="face" style="inset:12px;border-radius:${r - 12}px;transform:translateZ(1.5px);background:linear-gradient(118deg,rgb(255 255 255 / .16),rgb(255 255 255 / .03) 30%,transparent 44%)"></div>`;
+};
+// The faces of a device in a w×h box, screen toward +z.
+const device = (kind, o) => {
+  if (kind === 'tablet') {
+    const d = { w: 560, h: 790, r: 54, depth: 16, bezel: 19 };
+    return { ...d, faces: slab({ ...d, metal: SILVER, rim: '#f7f8fa' })
+      + `<div class="face" style="inset:0;border-radius:${d.r}px;background:#0c0c0e;box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .16);transform:translateZ(0.5px)"></div>
+         <div class="face" style="right:${d.bezel / 2 - 3}px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3b4a63,#0a0d14);transform:translateZ(1px)"></div>`
+      + tabletScreen({ ...o, bezel: d.bezel, r: d.r }) };
+  }
+  const d = { w: 390, h: 810, r: 60, depth: 13 };
+  return { ...d, faces: slab({ ...d, metal: GRAPHITE, rim: '#8e9096' })
+    + `<div class="face" style="inset:0;border-radius:${d.r}px;background:#08080a;box-shadow:inset 0 0 0 1.5px rgb(255 255 255 / .14);transform:translateZ(0.5px)"></div>`
+    + phoneScreen({ ...o, r: d.r }) };
+};
+
+// ---------- Objects on a shared floor ----------
+// Upright objects carry their own floor shadows. `place` puts them on one
+// floor line as direct children of the stage, so they share one camera.
+const uprightBook = (o, turn, h = 640, withFloor = true) => {
+  const w = Math.round(h * o.aspect), t = o.thick(h, o.aspect < 0.6 ? 18 : 32);
+  const extra = withFloor ? floorPlane(w / 2, h + 0.6, standing({ w, h, z0: -t / 2, z1: t / 2, turn })) : '';
+  return { H: h, w, t, turn, html: book({ w, h, t, cover: o.bookCover || o.cover, sourceCover:o.cover, stock: o.stock, spine: o.spine, binding:o.binding, extra, tf: 'none' }) };
+};
+const uprightDevice = (kind, o, turn, withFloor = true) => {
+  const d = device(kind, o);
+  const floor = withFloor ? floorPlane(d.w / 2, d.h + 0.6, standing({ w: d.w, h: d.h, z0: -d.depth - 0.5, z1: 1.5, turn, contactInset: d.r * 0.7 })) : "";
+  return { H: d.h, turn, html: `<div class="s3" style="left:50%;top:50%;width:${d.w}px;height:${d.h}px;margin:${-d.h / 2}px 0 0 ${-d.w / 2}px">${floor}${d.faces}</div>` };
+};
+const place = (obj, floorY, { x = 0, z = 0, roll = 0, pitch = 0, scale = 1, lift = 0 } = {}) =>
+  `<div class="s3" style="left:50%;top:${floorY}px;width:0;height:0;transform:translate3d(${x}px,${-obj.H * scale / 2 - lift}px,${z}px) rotateZ(${roll}deg) rotateY(${obj.turn}deg) rotateX(${pitch}deg) scale(${scale})">${obj.html}</div>`;
+// A free floor plane on the stage (for a floating object's shadow).
+const stageFloor = (floorY, x, children) =>
+  `<div style="position:absolute;left:calc(50% + ${x - 800}px);top:${floorY - 800}px;width:1600px;height:1600px;transform:rotateX(90deg)"><div style="position:absolute;left:50%;top:50%;width:0;height:0">${children}</div></div>`;
+const camera = (stage, W, H, eye = '50% -10%', depth = 2400) => { stage.style.cssText = `width:${W}px;height:${H}px;perspective:${depth}px;perspective-origin:${eye}` };
+
+// Books lying on a table: poses are [rotation, dx, dy] from the bottom copy up.
+const lyingBooks = (o, poses, turn, tilt = 58, h = 500) => {
+  const w = Math.round(h * o.aspect), t = o.thick(h, o.aspect < 0.6 ? 18 : 30), gap = 0.6, W = 1100, H = 820;
+  const stage = document.getElementById('stage'), sw = parseFloat(stage.style.width) || W, sh = parseFloat(stage.style.height) || H;
+  const sweep = rot(SWEEP, -turn);
+  const centre = ([, dx, dy]) => [W / 2 + dx, H / 2 + dy];
+  const corners = poses.map(q => rect(centre(q), w, h, q[0]));
+  const top = (i) => i * (t + gap) + t;
+  const cast = hull([...corners[0], ...corners.flatMap((c, i) => c.map(p => add(p, sweep, top(i))))]);
+  const far = hull([...corners[0], ...corners.flatMap((c, i) => c.map(p => add(p, sweep, top(i) * 2.2)))]);
+  let inner = `<div style="position:absolute;inset:0;transform:translateZ(-0.4px)">
+      ${blot(hull(corners.flat().map(p => add(p, sweep, 30))).map(([x, y]) => [x + (x - W / 2) * 0.06, y + (y - H / 2) * 0.06]), { blur: 40, alpha: 0.2 })}
+      ${blot(far, { blur: 26, alpha: 0.2, fade: sweep })}${blot(cast, { blur: 10, alpha: 0.32, fade: sweep })}
+      ${blot(rect(centre(poses[0]), w, h, poses[0][0], 1), { blur: 2.5, alpha: 0.5 })}</div>`;
+  // The shadow each copy casts on the cover below is painted into that cover
+  // (in its own coordinates), so it never depends on 3D depth sorting.
+  const local = (i) => (p) => add(rot([p[0] - centre(poses[i])[0], p[1] - centre(poses[i])[1]], -poses[i][0]), [w / 2, h / 2]);
+  poses.forEach(([rz, dx, dy], i) => {
+    const above = poses[i + 1] ? i + 1 : null;
+    const overlay = above === null ? '' : (() => {
+      const toLocal = local(i), c = corners[above], s2 = rot(sweep, -rz);
+      return blot(hull([...c, ...c.map(p => add(p, sweep, (t + gap) * 1.6))]).map(toLocal), { blur: 10, alpha: 0.42, fade: s2 })
+        + blot(c.map(toLocal), { blur: 3, alpha: 0.62 });
+    })();
+    inner += book({ w, h, t, cover: o.bookCover || o.cover, sourceCover:o.cover, stock: o.stock, spine: o.spine, binding:o.binding, overlay, tf: `translate3d(${dx}px,${dy}px,${i * (t + gap) + t / 2}px) rotateZ(${rz}deg)` });
+  });
+  return `<div class="s3" style="left:${(sw - W) / 2}px;top:${(sh - H) / 2}px;width:${W}px;height:${H}px;transform:translateY(10px) rotateX(${tilt}deg) rotateZ(${turn}deg)">${inner}</div>`;
+};
+// A device lying on a table, screen up.
+const lyingDevice = (kind, o, spin, tilt = 50) => {
+  const d = device(kind, o), sweep = rot(SWEEP, -spin), c = [d.w / 2, d.h / 2];
+  const shadows = pad(add(c, sweep, d.depth * 5), d.w, d.h, d.r, 0, { blur: 42, alpha: 0.24, grow: 22 })
+    + pad(add(c, sweep, d.depth * 2.2), d.w, d.h, d.r, 0, { blur: 16, alpha: 0.32, grow: 5 })
+    + pad(add(c, sweep, d.depth * 0.4), d.w, d.h, d.r, 0, { blur: 3, alpha: 0.62, grow: 1 });
+  return `<div class="s3" style="left:50%;top:50%;width:${d.w}px;height:${d.h}px;margin:${-d.h / 2}px 0 0 ${-d.w / 2}px;transform:translateY(-16px) rotateX(${tilt}deg) rotateZ(${spin}deg)">
+      <div style="position:absolute;inset:0;transform:translateZ(${-d.depth}px)">${shadows}</div>${d.faces}</div>`;
+};
+
+// Everything a scene needs to draw one book.
+const bookObject = ({ cover, aspect, stock, spineColor, spineArt, spineRatio, accent, title, author, label, bookCover, binding = 'paperback', thickness = null }) => {
+  const escape = v => String(v || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const spineTitle=String(title||''), spineAuthor=String(author||'');
+  title = escape(title); author = escape(author); label = escape(label);
+  // Spine text colour: the cover accent when it reads, else white or ink.
+  const sc = parseHex(spineColor || stock), ac = parseHex(accent);
+  // Title-sized text needs 3:1; white is preferred over dark ink when it reads.
+  const ink = contrast(ac, sc) >= 3 ? accent : contrast([255, 255, 255], sc) >= 3 ? '#ffffff' : '#1d1b19';
+  const spine = { color: spineColor || stock, art: spineArt, title:spineTitle, author:spineAuthor, ink };
+  // With spine artwork, its proportions give the true thickness.
+  const thick = (h, fallback) => thickness ? h * thickness : spineRatio ? Math.max(8, Math.round(h * spineRatio)) : fallback;
+  return { cover, aspect, stock, spine, thick, accent, title, author, label, binding, bookCover };
+};
+window.renderScene = async (options) => {
+  await Promise.all(['Bayon','Content'].map(f=>document.fonts.load(`24px ${f}`)));
+  const {scene} = options;
+  const hasBook=['hero','heroPages','heroFloat','duo','flatlay','stack','bookPhone','bookTablet','bundle','launchBook','launchStack','storyPair','storyBook'].includes(scene);
+  const bookCover=hasBook ? await (window.prepareBookMaterial?.(options.cover,options.binding) ?? options.cover) : null;
+  const o = bookObject({...options,bookCover});
+  const stage = document.getElementById('stage');
+  // Upright objects only turn about their vertical axis (edges stay upright);
+  // the raised eye point gives the view from slightly above.
+  if (scene === 'hero' || scene === 'heroPages') {
+    camera(stage, 1180, 980);
+    const b = uprightBook(o, scene === 'hero' ? 26 : -24);
+    stage.innerHTML = place(b, 820, { x: scene === 'hero' ? 40 : -60 });
+  } else if (scene === 'heroFloat') {
+    // Floating, with a camera roll for energy; a soft shadow waits below.
+    camera(stage, 1180, 1060, '50% 10%', 2600);
+    const b = uprightBook(o, 24, 640, false), lift = 70;
+    stage.innerHTML = stageFloor(930, -30, blot(rect([40, -20], b.w * 0.95, b.t * 5), { blur: 34, alpha: 0.2 }) + blot(rect([20, -8], b.w * 0.7, b.t * 2), { blur: 14, alpha: 0.2 }))
+      + place(b, 930, { x: -30, lift, roll: -18, pitch: 28 });
+  } else if (scene === 'launchBook') {
+    // A slight roll and a broad, soft floor shadow give the book room to float.
+    camera(stage, 1220, 1150, '50% 6%', 2600);
+    const b = uprightBook(o, 16, 700, false);
+    stage.innerHTML = stageFloor(1010, 30,
+      blot(rect([-44, -14], b.w * 1.28, 120, -6), { blur: 52, alpha: 0.22 })
+      + blot(rect([-10, -6], b.w * 0.76, 64, -6), { blur: 24, alpha: 0.22 }))
+      + place(b, 1010, { lift: 72, roll: -17, pitch: 4 });
+  } else if (scene === 'launchStack') {
+    // A low view of three closed copies makes the fore-edges and binding visible.
+    camera(stage, 1280, 940, '50% 24%', 2300);
+    stage.innerHTML = lyingBooks(o, [[-4, -17, 29], [3, 0, 9], [6, 12, -16]], -34, 46, 650);
+  } else if (scene === 'launchTablet') {
+    camera(stage, 1230, 950, '50% 24%', 2500);
+    stage.innerHTML = lyingDevice('tablet', o, 32, 47);
+  } else if (scene === 'storyBook') {
+    camera(stage, 1260, 1120, '50% 16%', 2500);
+    const b = uprightBook(o, -12, 740, false);
+    stage.innerHTML = stageFloor(970, 35,
+      blot(rect([45, -35], b.w * 1.08, 175, -13), { blur: 49, alpha: 0.31 })
+      + blot(rect([24, -15], b.w * 0.74, 75, -13), { blur: 22, alpha: 0.25 }))
+      + place(b, 970, { lift: 55, roll: -23, pitch: 26 });
+  } else if (scene === 'storyPair') {
+    // An overlapping pair on one ground plane, with the print cover in front.
+    camera(stage, 1430, 1000, '50% -6%', 2600);
+    stage.innerHTML = place(uprightDevice('tablet', o, 18), 850, { x: 190, z: -180, scale: 0.74 })
+      + place(uprightBook(o, -20, 660), 850, { x: -152, z: 45 });
+  } else if (scene === 'duo') {
+    camera(stage, 1360, 1000);
+    const back = uprightBook(o, 34, 600), front = uprightBook(o, 18, 640);
+    stage.innerHTML = place(back, 840, { x: 170, z: -200 }) + place(front, 840, { x: -120, z: 40 });
+  } else if (scene === 'flatlay') {
+    camera(stage, 1100, 900, '50% 20%', 2200);
+    stage.innerHTML = lyingBooks(o, [[0, 0, 0]], -26, 50, 560);
+  } else if (scene === 'stack') {
+    // A loose fan: each lower copy shows a clear corner, not a thin sliver.
+    camera(stage, 1200, 900, '50% 20%', 2200);
+    stage.innerHTML = lyingBooks(o, [[-14, -40, 34], [9, 34, -14], [-3, -4, 0]], 30, 50);
+  } else if (scene === 'tablet') {
+    camera(stage, 1300, 1000, '50% 20%', 2400);
+    stage.innerHTML = lyingDevice('tablet', o, -30);
+  } else if (scene === 'phoneFlat') {
+    camera(stage, 1100, 1000, '50% 20%', 2400);
+    stage.innerHTML = lyingDevice('phone', o, 24, 52);
+  } else if (scene === 'tabletStand') {
+    camera(stage, 1300, 1080, '50% -8%', 2600);
+    stage.innerHTML = place(uprightDevice('tablet', o, -22), 950, { x: -60 });
+  } else if (scene === 'phone') {
+    camera(stage, 1180, 1080, '50% -8%', 2600);
+    stage.innerHTML = place(uprightDevice('phone', o, -22), 960, { x: -70 });
+  } else if (scene === 'bookPhone') {
+    camera(stage, 1400, 1000);
+    stage.innerHTML = place(uprightBook(o, 24, 620), 860, { x: -140, z: -60 })
+      + place(uprightDevice('phone', o, -18), 860, { x: 210, z: 120, scale: 0.6 });
+  } else if (scene === 'bookTablet') {
+    camera(stage, 1500, 1040);
+    stage.innerHTML = place(uprightDevice('tablet', o, -20), 900, { x: 190, z: -190, scale: 0.86 })
+      + place(uprightBook(o, 22, 600), 900, { x: -170, z: 50 });
+  } else if (scene === 'bundle') {
+    camera(stage, 1700, 1080);
+    stage.innerHTML = place(uprightDevice('tablet', o, -18), 920, { x: 230, z: -260, scale: 0.84 })
+      + place(uprightBook(o, 24, 600), 920, { x: -210, z: -40 })
+      + place(uprightDevice('phone', o, -22), 920, { x: 330, z: 160, scale: 0.56 });
+  }
+  await Promise.all([...stage.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+
+// Paint books back to front in depth order.
+window.renderLibrary = async (books) => {
+  await Promise.all(['Bayon','Content'].map(f=>document.fonts.load(`24px ${f}`)));
+  const stage = document.getElementById('stage');
+  camera(stage, 2300, 1100, '50% -14%', 2800);
+  books=await Promise.all(books.map(async b=>({...b,bookCover:await (window.prepareBookMaterial?.(b.cover,b.binding) ?? b.cover)})));
+  const poses = [
+    { x: -600, z: -150, turn: 30 },
+    { x: -215, z: 60, turn: 16 },
+    { x: 195, z: -20, turn: -14 },
+    { x: 600, z: -170, turn: -28 },
+  ];
+  stage.innerHTML = books
+    .map((b, i) => ({ b, p: poses[i % poses.length] }))
+    .sort((a, c) => a.p.z - c.p.z)
+    .map(({ b, p }) => place(uprightBook(bookObject(b), p.turn, 600), 940, p))
+    .join('');
+  await Promise.all([...stage.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+// A 1200×630 social share card: logo, Khmer line and the shelf mockup.
+window.renderShare = async ({ shelf, logo, heading, line, tint, accent }) => {
+  const stage = document.getElementById('stage');
+  stage.style.cssText = `width:1200px;height:630px;background:radial-gradient(90% 120% at 85% 50%, #ffffff 0%, ${tint} 60%)`;
+  stage.innerHTML = `
+    <img src="${shelf}" style="position:absolute;right:28px;bottom:34px;width:640px;height:auto">
+    <div style="position:absolute;left:72px;top:72px;width:470px">
+      <img src="${logo}" style="height:96px;width:auto;display:block">
+      <div class="k-bayon" style="margin-top:40px;font-size:54px;line-height:1.45;color:#1d1b19">${heading}</div>
+      <div style="margin-top:14px;font-size:24px;line-height:1.75;color:#5c5752">${line}</div>
+      <div style="margin-top:26px;width:72px;height:6px;border-radius:6px;background:${accent}"></div>
+    </div>
+`;
+  await Promise.all([...stage.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  await document.fonts.ready;
+};
+window.toJPEG = async (src) => {
+  const img = await load(src), c = new OffscreenCanvas(img.width, img.height);
+  c.getContext('2d').drawImage(img, 0, 0);
+  return dataURL(await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 }));
+};
+
+// Encode a PNG capture as WebP. Margins are trimmed, then widened on one side
+// so the object itself (opaque pixels), not object plus shadow, sits in the
+// horizontal centre: centred layouts then centre the book, not its shadow.
+window.toWebP = async (src) => {
+  const img = await load(src), c = new OffscreenCanvas(img.width, img.height), x = c.getContext('2d');
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, img.width, img.height).data;
+  let l = img.width, t = img.height, r = 0, b = 0, ol = img.width, or = 0;
+  for (let j = 0; j < img.height; j += 2) for (let i = 0; i < img.width; i += 2) {
+    const a = d[(j * img.width + i) * 4 + 3];
+    if (a > 0) { if (i < l) l = i; if (i > r) r = i; if (j < t) t = j; if (j > b) b = j }
+    if (a >= 250) { if (i < ol) ol = i; if (i > or) or = i }
+  }
+  const pad = 8, cx = or > ol ? (ol + or) / 2 : (l + r) / 2;
+  const half = Math.ceil(Math.max(cx - l, r - cx) + pad);
+  const top = Math.max(0, t - pad), height = Math.min(img.height, b + pad) - top;
+  const out = new OffscreenCanvas(half * 2, height);
+  out.getContext('2d').drawImage(img, Math.round(half - cx), -top);
+  return dataURL(await out.convertToBlob({ type: 'image/webp', quality: 0.88 }));
+};
+</script>
+</body>
+</html>

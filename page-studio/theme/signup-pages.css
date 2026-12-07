@@ -1,0 +1,13 @@
+/* Event and contest pages keep the same flat Gathered Type reading system. */
+.pp-campaign-page {padding:54px var(--lp-gutter,32px) 100px;border-top:1px solid var(--lp-rule,#dedede)}
+.pp-campaign-layout {max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);gap:clamp(40px,6vw,84px);align-items:start}
+.pp-campaign-story {min-width:0;padding-top:10px}.plp-landing .pp-campaign-title {font-size:clamp(38px,4.3vw,60px);line-height:1.55;margin:0 0 28px;letter-spacing:0;max-width:15em;text-align:start;overflow-wrap:anywhere}
+.pp-campaign-intro {font-size:20px;line-height:1.95;margin:0 0 30px;color:var(--lp-muted,#5d5d5d)}
+.pp-campaign-image {margin:0 0 34px}.pp-campaign-image img {display:block;width:100%;height:auto;max-height:580px;object-fit:contain;object-position:left center}.pp-campaign-image figcaption {font-size:13px;line-height:1.8;margin:10px 0 0;color:var(--lp-muted,#5d5d5d)}
+.pp-campaign-content.gh-content {display:block;max-width:none;font-size:18px;line-height:1.95;overflow-wrap:anywhere}.pp-campaign-content.gh-content>* {grid-column:auto;margin:0 0 24px}.pp-campaign-content.gh-content>p {line-height:1.95}.pp-campaign-content.gh-content :is(h2,h3) {margin-top:36px;font-size:30px;line-height:1.6}.pp-campaign-content.gh-content h3 {font-size:24px}.pp-campaign-content.gh-content :is(img,video,iframe) {max-width:100%}
+.pp-campaign-signup {position:sticky;top:24px;min-width:0;background:#f6f4f0;padding:32px;border-radius:12px}.pp-campaign-signup:has(.pp-signup-notice:only-child) {position:static}
+.pp-campaign-signup .pp-signup {--signup-wash:#fff}.pp-campaign-page a {text-decoration-thickness:1px;text-underline-offset:5px}
+@media(min-width:1100px){.pp-campaign-story:has(.pp-campaign-image) .pp-campaign-title {font-size:clamp(38px,3.6vw,52px)}}
+@media(max-width:900px){.pp-campaign-layout {grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:32px}.pp-campaign-signup {padding:24px}.plp-landing .pp-campaign-title {font-size:38px}}
+@media(max-width:720px){.pp-campaign-page {padding:30px 20px 56px}.pp-campaign-layout {grid-template-columns:minmax(0,1fr);gap:24px}.pp-campaign-story {padding:0}.plp-landing .pp-campaign-title {font-size:36px;line-height:1.6;margin-bottom:20px}.pp-campaign-intro {font-size:18px}.pp-campaign-content.gh-content {font-size:17px}.pp-campaign-signup {position:static;padding:26px 20px}.pp-campaign-image {margin-bottom:24px}.pp-campaign-image img {max-height:400px}.pp-campaign-page .pp-campaign-content>:last-child {margin-bottom:0}}
+@media(prefers-reduced-motion:no-preference){.pp-campaign-page :is(button,a) {transition:color 120ms ease-out,background-color 120ms ease-out}}

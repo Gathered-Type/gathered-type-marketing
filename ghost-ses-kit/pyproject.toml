@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghost-ses-kit"
+version = "0.1.0a1"
+description = "An unofficial SES setup kit for self-hosted Ghost"
+readme = "README.md"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+license = "AGPL-3.0-only"
+dependencies = ["boto3>=1.42,<2"]
+
+[project.scripts]
+ghost-ses = "ghost_ses.cli:main"
+
+[tool.setuptools]
+packages = ["ghost_ses", "ghost_ses.data"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+ghost_ses = ["data/*"]

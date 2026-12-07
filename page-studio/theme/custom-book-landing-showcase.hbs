@@ -1,0 +1,9 @@
+{{!< landing-base}}
+{{#contentFor "lookStyles"}}<link rel="stylesheet" href="{{asset "landing-looks.css"}}">
+<script defer src="{{asset "landing-gate.js"}}"></script>{{/contentFor}}
+{{#post}}
+<main id="main" class="lp-page lp-look lp-look-showcase lp-own-colors" data-page-slug="{{slug}}">
+    <h1 class="lp-visually-hidden">{{title}}</h1>
+    <div class="lp-content gh-content">{{content}}</div>
+</main>
+{{/post}}

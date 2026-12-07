@@ -1,0 +1,28 @@
+{{!< landing-base}}
+{{#contentFor "lookStyles"}}
+<link rel="stylesheet" href="{{asset "signup-pages.css"}}">
+{{/contentFor}}
+{{#post}}
+<main id="main" class="lp-page pp-campaign-page pp-event-page">
+    <article class="pp-campaign-layout">
+        <div class="pp-campaign-story">
+            <h1 class="pp-campaign-title{{#unless @page.show_title_and_feature_image}} lp-visually-hidden{{/unless}}">{{title}}</h1>
+            {{#if custom_excerpt}}<p class="pp-campaign-intro">{{custom_excerpt}}</p>{{/if}}
+            {{#if @page.show_title_and_feature_image}}
+            {{#if feature_image}}
+            <figure class="pp-campaign-image">
+                <img src="{{img_url feature_image size="l"}}" alt="{{#if feature_image_alt}}{{feature_image_alt}}{{else}}{{title}}{{/if}}" loading="eager">
+                {{#if feature_image_caption}}<figcaption>{{{feature_image_caption}}}</figcaption>{{/if}}
+            </figure>
+            {{/if}}
+            {{/if}}
+            <div class="gh-content pp-campaign-content">{{content}}</div>
+        </div>
+        <aside class="pp-campaign-signup" aria-label='{{t "Event registration"}}'>
+            <div data-gathered-type-event="{{slug}}" data-load-error='{{t "The form could not load. Refresh this page to try again."}}'></div>
+            <noscript><p>{{t "Enable JavaScript to register."}}</p></noscript>
+        </aside>
+    </article>
+</main>
+<script defer src="/_gathered-type/event-widget.js"></script>
+{{/post}}

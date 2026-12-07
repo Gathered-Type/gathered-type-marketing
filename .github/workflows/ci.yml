@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:studio
+      - name: Verify MySQL grants, lock recovery and documented restore
+        timeout-minutes: 5
+        run: bash page-studio/test/backup-mysql-integration.sh
+      - run: python -W error::ResourceWarning -m unittest discover -s contests -p 'test_*.py' -v
+      - run: python -m pip install ./ghost-ses-kit
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+        working-directory: ghost-ses-kit
+      - name: Verify generated assets
+        run: |
+          pnpm run build:forms
+          pnpm run build:looks
+          git diff --exit-code
+      - name: Verify local Compose stack
+        run: bash scripts/compose-smoke.sh
+
+  newsletter:
+    name: Ghost signup cooldown on MySQL
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: signup_limit_test
+        ports:
+          - "127.0.0.1:3306:3306"
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=5s --health-timeout=3s --health-retries=25
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f branding/Dockerfile -t signup-limit-test .
+      - run: |
+          docker run --rm --network host --add-host signup-db:127.0.0.1 \
+            --entrypoint node -v "$PWD/branding/test-signup-limit.cjs:/tmp/test.cjs:ro" \
+            signup-limit-test /tmp/test.cjs

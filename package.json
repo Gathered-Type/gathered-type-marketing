@@ -1,0 +1,21 @@
+{
+  "name": "gathered-type-marketing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:forms": "node ui/build-forms.mjs",
+    "test": "python3 -m unittest discover -s contests -p 'test_*.py' -v",
+    "test:studio": "node --test page-studio/test/*.test.mjs",
+    "build:looks": "node scripts/build-look-previews.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "basecoat-css": "1.1.0",
+    "postcss": "8.5.32"
+  },
+  "packageManager": "pnpm@10.32.1",
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1185.0",
+    "mysql2": "3.24.5"
+  }
+}

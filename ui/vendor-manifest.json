@@ -1,0 +1,16 @@
+{
+  "package": "basecoat-css",
+  "version": "1.1.0",
+  "license": "MIT",
+  "source": "https://basecoatui.com",
+  "primitives": [
+    "Button",
+    "Input",
+    "Textarea",
+    "Native select",
+    "Label"
+  ],
+  "sourceSha256": "b5248d98a96a9be7effd69495a503295710f78473ddb4c8842fb1ca68c616758",
+  "buildSha256": "89933a95b7763efb614cd827d383b7a3f3270dc6a7ed88067c6aea213a43463d",
+  "scope": ":where(.pp-signup, .plm-wizard, .plm-manage)"
+}

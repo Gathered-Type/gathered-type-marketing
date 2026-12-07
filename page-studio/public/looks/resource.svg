@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="430" viewBox="0 0 640 430">
+  <title>Resource landing layout outline</title>
+  <rect width="640" height="430" fill="#fff"/>
+  <g fill="#dce0e4"><rect x="32" y="22" width="70" height="14" rx="3"/><rect x="506" y="25" width="102" height="8" rx="3"/></g>
+  <rect x="74" y="72" width="492" height="250" fill="#f5f5f5"/>
+  <g fill="#15171a"><rect x="160" y="112" width="320" height="20" rx="3"/><rect x="205" y="142" width="230" height="20" rx="3"/></g>
+  <g fill="#bcc2c9"><rect x="139" y="190" width="362" height="8" rx="3"/><rect x="178" y="208" width="284" height="8" rx="3"/></g>
+  <rect x="230" y="251" width="180" height="38" rx="2" fill="#c74725"/>
+  <rect x="264" y="266" width="112" height="8" rx="3" fill="#fff"/>
+  <rect x="130" y="356" width="218" height="14" rx="3" fill="#15171a"/>
+  <g fill="#dce0e4"><rect x="130" y="389" width="380" height="8" rx="3"/><rect x="130" y="406" width="330" height="8" rx="3"/></g>
+</svg>

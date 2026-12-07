@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SES sending cost comparison</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; color: var(--foreground, CanvasText); font-family: var(--font-sans, system-ui, sans-serif); font-size: 14px; line-height: 1.5; }
+    * { box-sizing: border-box; }
+    main { width: 100%; }
+    .controls { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input { width: 180px; max-width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border, GrayText); border-radius: var(--radius, 8px); color: inherit; background: var(--card, Canvas); font: inherit; font-variant-numeric: tabular-nums; }
+    .unit, .note, .sources { color: var(--muted-foreground, GrayText); font-size: 12px; }
+    .unit { margin: 0 0 3px; }
+    .chart { display: grid; gap: 17px; }
+    .row { display: grid; grid-template-columns: 166px 1fr 76px; align-items: center; gap: 12px; }
+    .name { font-size: 13px; }
+    .name span { display: block; font-size: 12px; color: var(--muted-foreground, GrayText); }
+    .track { height: 22px; background: var(--muted, color-mix(in srgb, CanvasText 10%, Canvas)); border-radius: 3px; overflow: hidden; }
+    .bar { height: 22px; width: 62.5%; background: var(--chart-1, #0e7490); }
+    .essentials .bar { width: 100%; background: var(--chart-2, #c95b24); }
+    output { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .result { padding: 16px; margin-top: 24px; border: 1px solid var(--border, GrayText); border-radius: var(--radius, 8px); background: var(--card, Canvas); }
+    .result strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .result p { margin: 4px 0 0; }
+    .note { margin: 14px 0 0; }
+    .sources { margin: 10px 0 0; }
+    a { color: var(--primary, #0e7490); text-underline-offset: 3px; }
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr 76px; gap: 5px 10px; }
+      .name { grid-column: 1; }
+      .name span { display: inline; margin-left: 6px; }
+      .track { grid-column: 1; grid-row: 2; }
+      output { grid-column: 2; grid-row: 2; }
+      .chart { gap: 16px; }
+      .controls { margin-bottom: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-label="Monthly SES sending cost comparison">
+    <div class="controls">
+      <div>
+        <label for="recipients">Recipient sends per month</label>
+        <input id="recipients" type="number" min="1" max="10000000" step="1" value="10000" inputmode="numeric" aria-describedby="limits">
+      </div>
+      <p class="unit">USD / month · base sending charges</p>
+    </div>
+    <div class="chart" role="group" aria-label="Same-plan SMTP and API v2 comparison">
+      <div class="row">
+        <div class="name">À-la-carte <span>SMTP</span></div>
+        <div class="track" aria-hidden="true"><div class="bar"></div></div>
+        <output id="smtp" for="recipients">$1.00</output>
+      </div>
+      <div class="row">
+        <div class="name">À-la-carte <span>API v2</span></div>
+        <div class="track" aria-hidden="true"><div class="bar"></div></div>
+        <output id="api" for="recipients">$1.00</output>
+      </div>
+      <div class="row essentials">
+        <div class="name">Essentials <span>SMTP</span></div>
+        <div class="track" aria-hidden="true"><div class="bar"></div></div>
+        <output id="essentialsSmtp" for="recipients">$1.60</output>
+      </div>
+      <div class="row essentials">
+        <div class="name">Essentials <span>API v2</span></div>
+        <div class="track" aria-hidden="true"><div class="bar"></div></div>
+        <output id="essentialsApi" for="recipients">$1.60</output>
+      </div>
+    </div>
+    <div class="result" aria-live="polite" aria-atomic="true">
+      <strong>$0 sending-price difference</strong>
+      <p>Changing SMTP to API v2 costs the same on either plan.</p>
+      <p id="planDifference">Essentials adds $0.60 at this volume and includes deliverability features.</p>
+    </div>
+    <p id="limits" class="note">1–10 million recipient sends/month. One email to 50 recipients counts as 50 sends. Credits, tax, billed data, optional add-ons, queues and hosting are excluded. Check your SES plan in the AWS console.</p>
+    <p class="sources">Singapore · checked 30 Oct 2026 · <a href="https://aws.amazon.com/ses/pricing/" target="_blank" rel="noopener noreferrer">AWS SES pricing</a></p>
+  </main>
+  <script>
+    const recipientInput = document.getElementById('recipients');
+    const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    function costs(value) {
+      if (!Number.isInteger(value) || value < 1 || value > 10000000) return null;
+      return { basic: value * 0.10 / 1000, essentials: value * 0.16 / 1000 };
+    }
+    function update() {
+      const result = costs(recipientInput.valueAsNumber);
+      recipientInput.setCustomValidity(result ? '' : 'Enter a whole number from 1 to 10,000,000.');
+      if (!result) {
+        for (const id of ['smtp', 'api', 'essentialsSmtp', 'essentialsApi']) document.getElementById(id).textContent = '—';
+        document.getElementById('planDifference').textContent = 'Enter a whole number from 1 to 10,000,000 to compare plans.';
+        return;
+      }
+      for (const id of ['smtp', 'api']) document.getElementById(id).textContent = money.format(result.basic);
+      for (const id of ['essentialsSmtp', 'essentialsApi']) document.getElementById(id).textContent = money.format(result.essentials);
+      document.getElementById('planDifference').textContent = 'Essentials adds ' + money.format(result.essentials - result.basic) + ' at this volume and includes deliverability features.';
+    }
+    recipientInput.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

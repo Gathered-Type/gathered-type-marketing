@@ -1,0 +1,8 @@
+server {
+    listen 8080 default_server;
+    server_name _;
+    server_tokens off;
+
+    location = /healthz { return 200 "ok\n"; }
+    location / { return 404; }
+}

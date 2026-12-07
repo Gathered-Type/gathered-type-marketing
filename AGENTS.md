@@ -1,0 +1,43 @@
+# Gathered Type Marketing
+
+Start with README.md for local installation and docs/self-hosting.md for a public deployment. Use independent Compose projects, loopback ports, fresh volumes, and Mailpit for development.
+
+- Keep publication content, cover art, mail, contacts, secrets, and runtime databases outside version control. The tracked campaign registry, book library, and starter library are intentionally empty.
+- Preserve Ghost authentication, request validation, and Contacts proxy checks. Staff actions use a Ghost session. Keep the Contacts connector credential server-side.
+- Use the existing internal Studio and Contacts API routes. Public integrations use the `/_gathered-type` prefix.
+- Run `pnpm install --frozen-lockfile`, `pnpm run test:studio`, and `pnpm test`. Use `pnpm run build:forms` for generated form CSS and `pnpm run build:looks` for the original layout diagrams.
+- Follow THIRD_PARTY_NOTICES.md when distributing the theme, fonts, or Ghost SES Kit.
+
+## Installation-specific pack
+
+The bundled installation defaults live in `installation/defaults.json`.
+The standard image builds resolve them alongside any installation pack.
+`scripts/prepare-installation.mjs` resolves the data and
+`scripts/build-service-files.mjs` assembles service files in a separate
+directory. Theme builds use the same data. A deployment checkout can require
+an installation pack by including the tracked marker and a file inventory.
+Keep installation files outside the shared service source directories.
+
+
+## Database backups
+
+Page Studio owns the database and Ghost files backup API, scheduler and
+versioned state migrations in `page-studio/backup-*.mjs` and
+`page-studio/backups.mjs`. The files writer is `page-studio/backup-content.py`. The dashboard entry
+uses the existing Ghost Owner or Administrator session. See
+[the self-hosting guide](docs/self-hosting.md#database-backups) for configuration
+and restore.
+
+- Use the dedicated private bucket configured by `BACKUP_S3_ENDPOINT`,
+  `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, and `BACKUP_S3_SECRET_ACCESS_KEY`.
+  The optional variables are `BACKUP_S3_REGION` and `BACKUP_S3_PREFIX`.
+  If any required value is missing, the backup operation stays disabled.
+- Never reuse media storage or log database or object storage credentials.
+  Keep migrations additive in the separate Studio state schema. Ghost and
+  the mail bridge own their application schemas.
+- Hold the MySQL job lock across a run. Complete multipart uploads only after
+  a clean dump exit, leave completed objects intact on verification errors,
+  and apply retention only to exact backup keys in the configured prefix.
+- Read the Ghost content volume only through Studio's read-only mount. Files
+  have their own schedule, history, retention and storage prefix. Publish a
+  restore manifest only after verifying the stored archive's SHA-256.

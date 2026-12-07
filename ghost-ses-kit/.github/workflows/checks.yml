@@ -1,0 +1,42 @@
+name: Kit checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  setup-tool:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e . cfn-lint build
+      - run: python -m unittest discover -s tests -v
+      - run: ghost-ses template > /tmp/ghost-ses-template.json
+      - run: cfn-lint /tmp/ghost-ses-template.json
+      - run: python -m build
+  native-ghost:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install .
+      - name: Native Ghost SES v2 (AWS sending stubbed)
+        run: >-
+          ghost-ses compatibility-script |
+          docker run --rm -i --network none --entrypoint node
+          ghost:6.73.0-alpine@sha256:4195f6c405e40230cd10c0770425cf500c1f542a96e9f6584c11649c150e5a89 -
+  bridge-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install .
+      - run: python tests/integration.py

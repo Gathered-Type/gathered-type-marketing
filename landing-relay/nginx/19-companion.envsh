@@ -1,0 +1,16 @@
+#!/bin/sh
+
+# Sourced before the image renders its nginx templates. Export the empty default
+# so envsubst will replace the placeholder even when the feature is disabled.
+export COMPANION_UPSTREAM="${COMPANION_UPSTREAM:-}"
+
+if [ -n "$COMPANION_UPSTREAM" ]; then
+    # Require a plain origin. Reject credentials, paths and nginx syntax.
+    if ! printf '%s\n' "$COMPANION_UPSTREAM" | awk '
+        NR == 1 && /^https?:\/\/[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$/ { valid = 1 }
+        END { exit !(valid && NR == 1) }
+    '; then
+        echo 'COMPANION_UPSTREAM must be an HTTP or HTTPS origin with an optional port.' >&2
+        exit 1
+    fi
+fi

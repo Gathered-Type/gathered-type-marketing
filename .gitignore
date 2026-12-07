@@ -1,0 +1,14 @@
+.local/
+.env
+.env.*
+!.env.example
+__pycache__/
+outputs/
+node_modules/
+node_modules
+test-results/
+playwright-report/
+.taste-skill/
+
+# Local design verification captures
+.impeccable/review/

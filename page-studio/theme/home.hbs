@@ -1,0 +1,15 @@
+{{!< newsletter-base}}
+{{!-- The newsletter page remains the source of truth for the native signup card. --}}
+{{#get "pages" filter="slug:newsletter+status:published" limit="1"}}
+    {{#foreach pages}}
+    <main id="main" class="lp-signup-page">
+        <h1 class="lp-visually-hidden">{{title}}</h1>
+        <div class="lp-signup-content gh-content">{{content}}</div>
+    </main>
+    {{else}}
+        {{> "newsletter-fallback"}}
+    {{/foreach}}
+{{else}}
+    {{> "newsletter-fallback"}}
+{{/get}}
+{{> "newsletter-form"}}

@@ -1,0 +1,78 @@
+{
+  "provider": "Google Fonts",
+  "stylesheet": "https://fonts.googleapis.com/css2?family=Bayon&family=Content:wght@400;700&family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@600&display=swap",
+  "files": [
+    {
+      "file": "khmer-1c846bb23a68a5e1.woff2",
+      "source": "https://fonts.gstatic.com/s/battambang/v26/uk-mEGe7raEw-HjkzZabPnmp4g5y_o5z7Q.woff2",
+      "sha256": "1c846bb23a68a5e18d668f1f1c4d85dbffc60d3be0c7ce494e29d82711d0c761",
+      "bytes": 21864
+    },
+    {
+      "file": "khmer-417a050663482677.woff2",
+      "source": "https://fonts.gstatic.com/s/battambang/v26/uk-mEGe7raEw-HjkzZabPnKp4g5y_o4.woff2",
+      "sha256": "417a050663482677f7fa99aab6e744dc84f9c2122784e9f34c1307d712f6a5e8",
+      "bytes": 6784
+    },
+    {
+      "file": "khmer-d1cf92bc7238c041.woff2",
+      "source": "https://fonts.gstatic.com/s/battambang/v26/uk-lEGe7raEw-HjkzZabNsmM9yhQ86RJ5IxcMg.woff2",
+      "sha256": "d1cf92bc7238c041b21f079d02e6df061e90e8f49cc71a3b1a967168262e7d17",
+      "bytes": 21140
+    },
+    {
+      "file": "khmer-7d77204e597bde32.woff2",
+      "source": "https://fonts.gstatic.com/s/battambang/v26/uk-lEGe7raEw-HjkzZabNsmM9yNQ86RJ5Iw.woff2",
+      "sha256": "7d77204e597bde32fd950a60a97220185e415b086f8db59b86a1f187b0005e87",
+      "bytes": 6860
+    },
+    {
+      "file": "khmer-0aa1bc4cdef37f0d.woff2",
+      "source": "https://fonts.gstatic.com/s/bayon/v36/9XUrlJNmn0LPFm-lMBcmdHNI_LA.woff2",
+      "sha256": "0aa1bc4cdef37f0d6a64f64fc30387f36b81664e1e317c7c29433b610669a735",
+      "bytes": 11716
+    },
+    {
+      "file": "khmer-eea053be26575d16.woff2",
+      "source": "https://fonts.gstatic.com/s/bayon/v36/9XUrlJNmn0LPFm-uMBcmdHNI.woff2",
+      "sha256": "eea053be26575d16002defcec86a392b640b08c34a91544643998b43960d5904",
+      "bytes": 4920
+    },
+    {
+      "file": "khmer-c344b09973683f45.woff2",
+      "source": "https://fonts.gstatic.com/s/content/v27/zrfl0HLayePhU_AwYaz4IwD3VCk.woff2",
+      "sha256": "c344b09973683f4543838daca34dbb74f568d5b01904e4bcdf5370083a6ac41b",
+      "bytes": 25536
+    },
+    {
+      "file": "khmer-8076954fd65997ba.woff2",
+      "source": "https://fonts.gstatic.com/s/content/v27/zrfg0HLayePhU_AwaRzdNibVWQPsgAM.woff2",
+      "sha256": "8076954fd65997baf3af0c15f9db05e76ff9fba6231cc21538c3a53244d7b6f3",
+      "bytes": 25192
+    },
+    {
+      "file": "khmer-115c253c663527cb.woff2",
+      "source": "https://fonts.gstatic.com/s/kantumruypro/v12/1q2TY5aECkp34vEBSPFOmJxwvk_pilU8OGNfyg2wq3s4OX8_QrdXncX14A.woff2",
+      "sha256": "115c253c663527cb87edd6eef0d5cbb034aa66dcea6aff96223537d7cae4b48b",
+      "bytes": 23824
+    },
+    {
+      "file": "khmer-4f6dea0c49edc5b7.woff2",
+      "source": "https://fonts.gstatic.com/s/kantumruypro/v12/1q2TY5aECkp34vEBSPFOmJxwvk_pilU8OGNfyg2wq3s9OX8_QrdXncX14A.woff2",
+      "sha256": "4f6dea0c49edc5b7a5db869e7b69739cf931a10d2f6781c48cb0b44e3e8adec7",
+      "bytes": 1280
+    },
+    {
+      "file": "khmer-ac1aee86b0e55dd3.woff2",
+      "source": "https://fonts.gstatic.com/s/kantumruypro/v12/1q2TY5aECkp34vEBSPFOmJxwvk_pilU8OGNfyg2wq3szOX8_QrdXncU.woff2",
+      "sha256": "ac1aee86b0e55dd3e4c99f68210f79c77e7fd4d45b978fc41e45725eda1e6221",
+      "bytes": 14848
+    }
+  ],
+  "families": {
+    "Bayon": "bayon",
+    "Content": "content",
+    "Battambang": "battambang",
+    "Kantumruy Pro": "kantumruypro"
+  }
+}

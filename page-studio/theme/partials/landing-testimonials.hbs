@@ -1,0 +1,19 @@
+<span id="lp-testimonials-copy" hidden
+    data-title='{{t "Testimonials"}}'
+    data-previous='{{t "Previous testimonial"}}'
+    data-next='{{t "Next testimonial"}}'
+    data-stop='{{t "Stop automatic testimonials"}}'
+    data-position='{{t "Testimonial {number}" number="__NUMBER__"}}'></span>
+<script>
+(() => {
+    // Load the optional styling and behavior only on pages with the native marker.
+    if (!document.querySelector('main .gh-content > [data-lp-testimonials]')) return;
+    const styles = document.createElement('link');
+    styles.rel = 'stylesheet';
+    styles.href = '{{asset "landing-praise.css"}}';
+    document.head.append(styles);
+    const script = document.createElement('script');
+    script.src = '{{asset "landing-praise.js"}}';
+    document.body.append(script);
+})();
+</script>
