@@ -42,6 +42,10 @@ and restore.
   have their own schedule, history, retention and storage prefix. Publish a
   restore manifest only after verifying the stored archive's SHA-256.
 
+## Checks before pushing
+
+Run the checks on your machine before you push: `pnpm run test:studio` and the Python suites for what you changed (`.github/workflows/ci.yml` lists them all). Keep a pull request as a draft while you iterate, since hosted checks skip drafts, and mark it ready once the local checks pass. Push finished work together: every push to a ready pull request runs the full suite again, and hosted minutes are limited.
+
 # Working copy and public repository
 
 This project lives in two repositories. Maintainers develop in a private working copy, which also carries one installation's own material. The open source project at `https://github.com/Gathered-Type/gathered-type-marketing` is generated from that working copy by an export, so each update arrives there as a snapshot. Run `git remote get-url origin` to see which one you are in.
