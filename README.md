@@ -18,6 +18,8 @@ Ask before spending money, changing DNS or making the site public.
 Keep secrets out of chat. Help me set up mail and the landing page theme. Leave
 subscriber sends off until I approve.
 Check sign-in, storage and backups. Show me how to restart and update it.
+If we fix a setup problem others may face, offer to draft a pull request. Keep
+our details private and ask before sharing anything.
 ```
 
 **Prefer to do it yourself?** [Set up Coolify](setup/README.md#recommended-for-a-dashboard), [use Docker with automatic HTTPS](setup/README.md#alternative-for-one-vps-without-a-dashboard) or [try it locally](setup/README.md#optional-local-trial) before renting a server.
@@ -28,6 +30,8 @@ Check sign-in, storage and backups. Show me how to restart and update it.
 Read [AGENTS.md](AGENTS.md) and the [setup guide](setup/README.md) first. Preserve existing installations. For a new server, prepare private settings with `node setup/host.mjs YOUR_HOSTNAME --json`. After the owner fills in missing values, add `--check` to validate them. For a local trial only, use `node setup.mjs check --json`, then `node setup.mjs start --json`. Verify a running trial with `node setup.mjs verify --json`. Keep credentials in private settings.
 
 </details>
+
+**Help other teams.** Did you make setup easier or fix a bug? Your agent can [prepare a pull request](CONTRIBUTING.md) for you to review. For example, you could share a fix for a newsletter layout that breaks on small screens while keeping the mailing list, campaign text and sender details private.
 
 ## Run locally
 
