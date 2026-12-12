@@ -1,0 +1,7 @@
+{$PRODUCTION_ORIGIN} {
+    @others not remote_ip {$SETUP_CLIENT_IP}
+    respond @others 403
+    reverse_proxy proxy:8080 {
+        header_up X-Real-IP {remote_host}
+    }
+}

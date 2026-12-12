@@ -2,19 +2,32 @@
 
 Gathered Type Marketing is a self-hosted publishing and campaign workspace for independent publishers. Ghost runs the website, staff accounts, newsletters, and membership. Page Studio adds guided workflows for books, resources, campaigns, contests, events, and newsletter drafts. Contacts handles form submissions and optional download gates. Publisher-owned content starts from an empty catalog.
 
-## Ask a coding agent to set it up
+## Launch Marketing with your AI agent
 
-Open this checkout in your coding agent and paste the following. Replace the publication and project names with your own.
+Create a landing page, preview a newsletter and manage contacts in Ghost. Plan for a domain and email delivery. Ghost newsletter sends also need a Mailgun account.
+
+You own the hosting account and pay the provider directly. Copy this prompt into an AI coding agent that can run commands.
 
 ```text
-Set up Gathered Type Marketing locally for Orchard Publishing.
-Follow the README and use the Compose project orchard-marketing.
-Choose free loopback ports, generate distinct local secrets in .env, and
-keep the default Mailpit mail sink. Use only fresh volumes. Build and
-verify the theme. Check the homepage, admin, Contacts health, and Mailpit.
-Leave the stack running and give me the exact URLs and stop command.
-I will create the Ghost owner and publish my own content.
+Help me launch Marketing from
+https://github.com/Gathered-Type/gathered-type-marketing
+Read AGENTS.md and setup/README.md. Ask about my domain, budget and region.
+Compare my existing hosting, if any, with a low-cost server. Estimate the
+monthly bill including backups and email. Use Coolify or Docker in my account.
+Ask before spending money, changing DNS or making the site public.
+Keep secrets out of chat. Help me set up mail and the landing page theme. Leave
+subscriber sends off until I approve.
+Check sign-in, storage and backups. Show me how to restart and update it.
 ```
+
+**Prefer to do it yourself?** [Set up Coolify](setup/README.md#recommended-for-a-dashboard), [use Docker with automatic HTTPS](setup/README.md#alternative-for-one-vps-without-a-dashboard) or [try it locally](setup/README.md#optional-local-trial) before renting a server.
+
+<details>
+<summary>Instructions for AI agents</summary>
+
+Read [AGENTS.md](AGENTS.md) and the [setup guide](setup/README.md) first. Preserve existing installations. For a new server, prepare private settings with `node setup/host.mjs YOUR_HOSTNAME --json`. After the owner fills in missing values, add `--check` to validate them. For a local trial only, use `node setup.mjs check --json`, then `node setup.mjs start --json`. Verify a running trial with `node setup.mjs verify --json`. Keep credentials in private settings.
+
+</details>
 
 ## Run locally
 

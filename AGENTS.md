@@ -1,5 +1,7 @@
 # Gathered Type Marketing
 
+For a fresh installation read [setup/README.md](setup/README.md) first. For self-hosting, price the full plan in the owner’s region and prepare private settings with `node setup/host.mjs`. Use `node setup.mjs` only for a local trial. Obtain approval before charges, DNS changes or public access. Verify sign-in, persistence and restore before handoff. Keep secrets out of chat, logs and Git.
+
 Start with README.md for local installation and docs/self-hosting.md for a public deployment. Use independent Compose projects, loopback ports, fresh volumes, and Mailpit for development.
 
 - Keep publication content, cover art, mail, contacts, secrets, and runtime databases outside version control. The tracked campaign registry, book library, and starter library are intentionally empty.

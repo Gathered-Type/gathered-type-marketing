@@ -41,3 +41,6 @@
 !nginx.conf
 !landing-client/
 !landing-client/campaign.js
+
+# Private local trial state and logs
+/.gt-local/

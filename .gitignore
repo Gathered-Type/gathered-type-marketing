@@ -12,3 +12,6 @@ playwright-report/
 
 # Local design verification captures
 .impeccable/review/
+
+# Private local trial state and logs
+/.gt-local/

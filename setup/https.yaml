@@ -1,0 +1,17 @@
+# Optional overlay for a standalone VPS without Coolify or another proxy.
+services:
+  https:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SETUP_CLIENT_IP: ${SETUP_CLIENT_IP:?Supply the owner's public IP during setup}
+      PRODUCTION_ORIGIN: ${PRODUCTION_ORIGIN:?Set PRODUCTION_ORIGIN}
+    volumes:
+      - ./setup/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - proxy-config:/config
+
+volumes:
+  certificates:
+  proxy-config:
