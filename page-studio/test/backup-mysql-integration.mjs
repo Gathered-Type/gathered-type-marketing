@@ -7,10 +7,10 @@ import { backupStamp, HOUR } from "../backup-policy.mjs";
 import { createMysqlStore, sourceVersion } from "../backup-mysql.mjs";
 import { createBackupService } from "../backups.mjs";
 
-const { FIXTURE_GHOST_PORT, FIXTURE_BRIDGE_PORT, FIXTURE_ROOT_PASSWORD,
+const { FIXTURE_CLIENT_VERSION, FIXTURE_GHOST_PORT, FIXTURE_BRIDGE_PORT, FIXTURE_ROOT_PASSWORD,
   FIXTURE_GHOST_PASSWORD, FIXTURE_BRIDGE_PASSWORD, FIXTURE_GHOST_GRANTS, FIXTURE_BRIDGE_GRANTS,
   FIXTURE_GHOST_USER, FIXTURE_BRIDGE_USER, FIXTURE_BRIDGE_DATABASE } = process.env;
-assert.ok(FIXTURE_GHOST_PORT && FIXTURE_BRIDGE_PORT && FIXTURE_ROOT_PASSWORD &&
+assert.ok(FIXTURE_CLIENT_VERSION && FIXTURE_GHOST_PORT && FIXTURE_BRIDGE_PORT && FIXTURE_ROOT_PASSWORD &&
   FIXTURE_GHOST_PASSWORD && FIXTURE_BRIDGE_PASSWORD && FIXTURE_GHOST_GRANTS && FIXTURE_BRIDGE_GRANTS &&
   FIXTURE_GHOST_USER && FIXTURE_BRIDGE_USER && FIXTURE_BRIDGE_DATABASE,
   "Run backup-mysql-integration.sh");
@@ -28,7 +28,7 @@ let paused;
 
 const service = createBackupService({
   state, prefix: "fixture", sources: [ghost, bridge], databasesReady: true, contentScope: "0".repeat(64),
-  now: () => now, clientVersion: async () => "8.0.46",
+  now: () => now, clientVersion: async () => FIXTURE_CLIENT_VERSION,
   dump(_source, signal) {
     dumps++;
     async function* bytes() {
@@ -119,7 +119,7 @@ try {
       assert.equal(effective.slice(0, effective.lastIndexOf("@")), user);
       assert.equal(effective.slice(effective.lastIndexOf("@") + 1).toLowerCase(), host.toLowerCase());
     } finally { await conn.end(); }
-    assert.equal(await sourceVersion(account, AbortSignal.timeout(5000)), "8.0.46");
+    assert.match(await sourceVersion(account, AbortSignal.timeout(5000)), /^8\.4\.\d+\b/);
   }
   await ghostAdmin.query("CREATE USER ?@? IDENTIFIED BY ? REQUIRE SSL", ["mixedcase", peer, FIXTURE_GHOST_PASSWORD]);
   await ghostAdmin.query(`GRANT SELECT ON ${ghostScope} TO ?@?`, ["mixedcase", peer]);

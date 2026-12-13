@@ -8,6 +8,32 @@ rebuilding. If your Contacts health check uses the retired alias, update it to
 
 ## Upgrade an existing installation
 
+### Move MySQL 8.0 to 8.4 LTS
+
+This release pins the official MySQL 8.4.13.1 image for Ghost, the optional
+SES bridge and Page Studio’s dump client. The binaries report 8.4.13. Rebuild
+Page Studio and regenerate any SES overlay before upgrading. Check the merged
+Compose model for older image overrides.
+
+1. Check [upgrade prerequisites](https://dev.mysql.com/doc/refman/8.4/en/upgrade-prerequisites.html)
+   on each server. Resolve any accounts still using
+   [mysql_native_password](https://dev.mysql.com/doc/refman/8.4/en/native-pluggable-authentication.html)
+   before cutover. MySQL 8.4 disables that plugin by default.
+2. Rehearse the [upgrade](https://dev.mysql.com/doc/refman/8.4/en/upgrade-paths.html)
+   on isolated copies with outbound mail disabled. During maintenance, pause
+   writers and capture both databases if the bridge is installed. Include the
+   Studio state schema, Ghost files, Contacts ledger, configuration and prior
+   images. Verify the backups. Shut down MySQL cleanly and retain cold copies
+   of its volumes before starting 8.4.
+3. Start the databases first. Verify the version, application logins and row
+   counts. Restart the applications, check Ghost Admin, the bridge and Contacts,
+   and rehearse a fresh backup and restore before reopening traffic.
+4. For rollback, stop writers and the new servers. Restore the previous images
+   and settings with the untouched 8.0 copies. Never start 8.0 against an
+   upgraded data directory. Reconcile any new writes before reverting.
+
+### Contacts and reporting
+
 Update forms and API clients that submit phone numbers to Contacts. Send the
 complete number starting with `+` and its country code, including for domestic
 numbers. For example, send `+1 202 555 0142`. Existing contact records require
@@ -186,16 +212,16 @@ files. Record the application image versions with the backups.
    schema. MySQL accepts `SHOW_ROUTINE` only `ON *.*` and rejects schema-level
    scope with ERROR 3619. On the bundled server defaults, escape underscores in
    schema names in `GRANT ... ON`, as in the state and bridge examples, so the grant names
-   one database. [MySQL privileges](https://dev.mysql.com/doc/refman/8.0/en/privileges-provided.html).
+   one database. [MySQL privileges](https://dev.mysql.com/doc/refman/8.4/en/privileges-provided.html).
 
-4. Build the Page Studio image. It uses Oracle MySQL 8.0 `mysqldump` and checks
+4. Build the Page Studio image. It uses Oracle MySQL 8.4 `mysqldump` and checks
    its release series against each server at runtime. Use the optional
    `MYSQL_CLIENT_IMAGE` Docker build argument to select an official, pinned
    MySQL image matching the newer server series when upgrading. Rehearse a
    dump and restore before a MySQL series upgrade. Take a backup before
    deployment and avoid running dumps while migrations or other DDL change the
    source tables. The dump streams through gzip into multipart storage with a
-   60-minute limit. [MySQL dump options and privileges](https://dev.mysql.com/doc/refman/8.0/en/mysqldump.html),
+   60-minute limit. [MySQL dump options and privileges](https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html),
    [MySQL upgrade paths](https://dev.mysql.com/doc/refman/8.4/en/upgrade-paths.html).
 
 ### Restore a database backup
@@ -221,11 +247,11 @@ files. Record the application image versions with the backups.
    accounts and any custom definer accounts from the private deployment
    configuration. Use the target container's **local MySQL root** account
    over its Unix socket. A database-level `ALL` grant cannot restore triggers
-   under the MySQL 8.0 binary logging defaults or reliably recreate objects
+   under the MySQL 8.4 binary logging defaults or reliably recreate objects
    with a privileged definer such as `root@%`. Keep
    `log_bin_trust_function_creators` off. The command uses the
    `MYSQL_ROOT_PASSWORD` already set in the target container's environment.
-   [MySQL binary logging and stored objects](https://dev.mysql.com/doc/refman/8.0/en/stored-programs-logging.html).
+   [MySQL binary logging and stored objects](https://dev.mysql.com/doc/refman/8.4/en/stored-programs-logging.html).
 
    Save the Bash block below as `restore-mysql.sh`. Set `DB_CONTAINER` to the
    fresh MySQL container name, `DB_NAME` to its database name, `DUMP_FILE` to the
@@ -314,8 +340,8 @@ files. Record the application image versions with the backups.
    SQL
    ```
 
-   [MySQL SQL-format restore](https://dev.mysql.com/doc/refman/8.0/en/reloading-sql-format-dumps.html) ·
-   [MySQL event scheduler configuration](https://dev.mysql.com/doc/refman/8.0/en/events-configuration.html).
+   [MySQL SQL-format restore](https://dev.mysql.com/doc/refman/8.4/en/reloading-sql-format-dumps.html) ·
+   [MySQL event scheduler configuration](https://dev.mysql.com/doc/refman/8.4/en/events-configuration.html).
 
 4. After the databases are restored, [restore the Ghost content volume](#restore-a-ghost-files-backup)
    from a corresponding recovery point. Restore Contacts SQLite and private configuration

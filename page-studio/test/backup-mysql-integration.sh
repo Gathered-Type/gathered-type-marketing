@@ -99,7 +99,8 @@ seed_mysql "$bridge_source" "$FIXTURE_BRIDGE_DATABASE"
 
 export FIXTURE_GHOST_PORT="$(docker port "$ghost_source" 3306/tcp | sed 's/.*://')"
 export FIXTURE_BRIDGE_PORT="$(docker port "$bridge_source" 3306/tcp | sed 's/.*://')"
-node page-studio/test/backup-mysql-integration.mjs
+client_version=$(docker exec "$ghost_source" mysqldump --no-defaults --version | awk '{print $3}')
+FIXTURE_CLIENT_VERSION="$client_version" node page-studio/test/backup-mysql-integration.mjs
 dump_mysql() {
   docker exec -e "MYSQL_PWD=$3" "$1" mysqldump --no-defaults --protocol=TCP --ssl-mode=REQUIRED \
     --host=127.0.0.1 --port=3306 --user="$4" --single-transaction --quick --skip-lock-tables \

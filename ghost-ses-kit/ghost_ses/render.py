@@ -13,7 +13,7 @@ SOURCE_URL = (
     "https://codeload.github.com/jcastro/mailgun-ses-proxy/tar.gz/" + SOURCE_COMMIT
 )
 MYSQL_IMAGE = (
-    "mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b"
+    "mysql:8.4.13.1@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378"
 )
 
 

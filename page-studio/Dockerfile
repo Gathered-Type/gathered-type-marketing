@@ -1,5 +1,5 @@
 # Keep this client on the same MySQL series as the two database servers.
-ARG MYSQL_CLIENT_IMAGE=mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+ARG MYSQL_CLIENT_IMAGE=mysql:8.4.13.1@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
 FROM ${MYSQL_CLIENT_IMAGE} AS mysql-client
 
 FROM node:24.22.3-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS installation

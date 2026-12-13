@@ -54,6 +54,8 @@ Use a clean shell without conflicting environment exports. To run a command insi
 
 ## Keep it running
 
+For an existing MySQL 8.0 installation, follow the [MySQL 8.4 upgrade steps](../docs/self-hosting.md#move-mysql-80-to-84-lts) before redeploying.
+
 Before launch, schedule encrypted daily off-server backups of MySQL database `ghost`, `ghost-content` and the Contacts SQLite ledger in `contact-data`. Use a consistent database dump and matching file snapshot. Protect the settings separately. Restore into an isolated project with outbound jobs disabled and verify sign-in and sample data. A server disk alone is insufficient.
 
 Record the URL, owner, monthly estimate, revision, volume names, last restore test and renewal dates. Monitor disk space, billing and failed jobs. Before an update, back up, read release notes and test the new revision on a restored copy. Redeploy with the same project and volumes. To roll back incompatible migrations restore the previous database, files, settings and revision together. Never discard volumes to fix a failed start.

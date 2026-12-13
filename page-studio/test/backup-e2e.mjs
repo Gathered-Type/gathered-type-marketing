@@ -589,7 +589,7 @@ exit 25
   const pruned = (await service.status(first.id)).run;
   assert.equal(pruned.pruned, true);
   assert.equal(pruned.unmanaged, undefined);
-  console.log("MySQL 8.0 → S3 → MySQL restore passed for both databases. A real interrupted dump uploaded a part, aborted it, left no final object, and preserved both earlier backups. A second Studio instance could not run concurrently. Retention removed the earlier set and kept an unrelated key.");
+  console.log("MySQL 8.4 → S3 → MySQL restore passed for both databases. A real interrupted dump uploaded a part, aborted it, left no final object, and preserved both earlier backups. A second Studio instance could not run concurrently. Retention removed the earlier set and kept an unrelated key.");
   await exerciseContent(service, retainedDatabaseKeys);
 }
 
