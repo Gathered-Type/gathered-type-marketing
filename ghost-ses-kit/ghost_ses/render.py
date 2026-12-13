@@ -139,7 +139,7 @@ def render(files, config, runtime, outputs, max_rate=1):
             "mem_limit": "768m",
         },
         "ghost-ses-bridge": {
-            "image": "ghost-ses-kit-bridge:0.1.0a1",
+            "image": "gathered-type-ses-bridge:0.1.0a1",
             "build": {
                 "context": str(files.path / "bridge"),
                 "dockerfile": "Dockerfile",

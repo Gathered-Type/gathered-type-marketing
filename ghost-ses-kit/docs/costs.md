@@ -13,14 +13,14 @@ plan.** Sending is charged per recipient, not per HTTP request: a bulk API reque
 to 50 recipients still incurs 50 recipient charges. Structured HTML, attachments
 and templates do not introduce a separate API v2 subscription.
 
-A Ghost installation can use SMTP for transactional messages and an SES-backed
+A Ghost® installation can use SMTP for transactional messages and an SES-backed
 Mailgun-compatible bridge for newsletters. The kit uses SES API v2 for both.
 The bridge still requires a database and feedback queues.
 
 | Ghost path | Sending interface | Cost implication |
 | --- | --- | --- |
 | SMTP with an SES-backed newsletter bridge | SES SMTP for transactional mail, SES API v2 for newsletters | Both use the same SES sending rate |
-| Ghost SES Kit | SES API v2 for both | The same sending rate applies. The kit provides the bridge setup |
+| Gathered Type SES Bridge | SES API v2 for both | The same sending rate applies. The kit provides the bridge setup |
 
 ## Sending rates and plans
 
@@ -133,3 +133,5 @@ SES recipient charges + billed outbound data + optional SES features
 The reason to use the kit is easier repeatable setup, feedback handling and one
 runtime AWS credential. The sending-cost saving from SMTP to API v2 is **$0**
 when the account plan and usage remain the same.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

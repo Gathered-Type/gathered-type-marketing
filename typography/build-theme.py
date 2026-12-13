@@ -40,6 +40,16 @@ needle = '\n    {{ghost_head}}\n'
 assert default.count(needle) == 1
 default = default.replace(needle, '\n    {{ghost_head}}\n    {{> "' + NAMESPACE + '-typography"}}\n')
 (DEST / 'default.hbs').write_text(default)
+# Retain the upstream credit and include the trademark notice in the footer.
+footer = DEST / 'partials/components/footer.hbs'
+markup = footer.read_text()
+assert markup.count('>Ghost</a>') == 1, 'Review Source footer for trademark changes'
+markup = markup.replace('>Ghost</a>', '>Ghost®</a>')
+credit = '<small lang="en" dir="ltr">Ghost is a trademark of Ghost Foundation - <a href="https://ghost.org">https://ghost.org</a></small>'
+lines = markup.splitlines()
+index = next(i for i, line in enumerate(lines) if '>Ghost®</a>' in line)
+lines.insert(index + 1, '                <br>' + credit)
+footer.write_text('\n'.join(lines) + '\n')
 base_typography = BRAND / 'typography' / f'{NAMESPACE}-typography.hbs' if BRAND else ROOT / 'typography/typography.hbs'
 shutil.copy(base_typography, DEST / 'partials' / f'{NAMESPACE}-typography.hbs')
 shutil.copytree(ROOT / 'typography/assets', DEST / 'assets/fonts/khmer', dirs_exist_ok=True)

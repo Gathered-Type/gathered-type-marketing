@@ -15,7 +15,7 @@ from ghost_ses.private import PrivateFiles
 from ghost_ses.render import MYSQL_IMAGE, prepare_bridge, source_archive, render
 
 GHOST = "ghost:6.73.0-alpine@sha256:4195f6c405e40230cd10c0770425cf500c1f542a96e9f6584c11649c150e5a89"
-IMAGE = "ghost-ses-kit-bridge:0.1.0a1"
+IMAGE = "gathered-type-ses-bridge:0.1.0a1"
 
 
 def command(*args, input=None):
@@ -37,7 +37,7 @@ def main():
     parser.add_argument("--skip-build", action="store_true")
     parser.add_argument("--source-archive", type=Path)
     args = parser.parse_args()
-    project = "ghost-ses-kit-test-" + str(os.getpid())
+    project = "gathered-type-ses-bridge-test-" + str(os.getpid())
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         if not args.skip_build:

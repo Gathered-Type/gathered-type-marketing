@@ -132,7 +132,7 @@ def run(args, session_factory=boto3.Session, out=print):
                 Content={
                     "Simple": {
                         "Subject": {
-                            "Data": "Ghost SES Kit simulator test",
+                            "Data": "Gathered Type SES Bridge simulator test",
                             "Charset": "UTF-8",
                         },
                         "Body": {

@@ -1,4 +1,4 @@
-Ghost SES Kit — unofficial, AGPL-3.0-only
+Gathered Type SES Bridge — unofficial, AGPL-3.0-only
 Original setup-tool code: Copyright 2026 Ghost SES Kit contributors.
 
 This kit packages and configures jcastro/mailgun-ses-proxy, itself derived from
@@ -20,5 +20,7 @@ bridge image includes that archive and its build/patch files under
 /app/corresponding-source/. Publish the complete kit source and preserve these
 notices when sharing a modified distribution. See LICENSE for AGPL terms.
 
+This independent project works with Ghost® and Amazon SES.
 Ghost and Mautic are trademarks of their respective owners. This is an
 independent community project, not an official Ghost or AWS product.
+Ghost is a trademark of Ghost Foundation - https://ghost.org

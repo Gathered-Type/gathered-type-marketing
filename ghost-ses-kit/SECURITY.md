@@ -1,6 +1,6 @@
 # Security
 
-This is an alpha setup tool, not an official Ghost/AWS service. It has no web
+This is an alpha setup tool, not an official Ghost®/AWS service. It has no web
 setup endpoint and never asks a publication to hold AWS provisioning credentials.
 Use an authorized AWS profile/role for bootstrap; only the scoped runtime key is
 placed in generated Ghost/bridge configuration.
@@ -17,3 +17,5 @@ security updates and retest the pinned source before changing its version.
 Once a public repository is created, report security issues through its private
 security-advisory facility. Include versions and a credential-free reproduction.
 Do not post AWS keys, database URLs, member data or rendered secret configuration.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

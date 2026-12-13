@@ -1,6 +1,6 @@
 # Contacts
 
-Contacts stores event registrations, contest entries, download activity, and website campaign forms in SQLite. It keeps contact data on the deployment and delegates membership confirmation to Ghost. Use Ghost Admin and Page Studio to create or edit event and contest settings and review responses.
+Contacts stores event registrations, contest entries, download activity, and website campaign forms in SQLite. It keeps contact data on the deployment and delegates membership confirmation to Ghost®. Use Ghost Admin and Page Studio to create or edit event and contest settings and review responses.
 
 ## Configure a website campaign
 
@@ -36,3 +36,5 @@ Use `contact` for campaigns that require contact proof. Set `owner` to `external
 Use the Ghost Admin download integration only for Ghost-page gates. Its key is distinct from the server-side Contacts connector key. The independently authenticated ebook aggregate export is available at `/_gathered-type/analytics/ebook-downloads` when configured. See [self-hosting](../docs/self-hosting.md#add-contacts-integrations).
 
 Store backups and contact exports privately. For an existing installation, `python service.py --help` lists offline import, export, retention, and backup operations. Test imports on an isolated copy first.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

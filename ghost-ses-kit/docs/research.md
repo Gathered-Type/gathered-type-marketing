@@ -6,7 +6,7 @@ Researched 30 October 2026. Only primary project/AWS sources informed the design
 
 Mautic supports interchangeable transports through its mailer layer. Its SES
 plugins can add API sending, quotas and SNS callbacks. An SMTP client can submit
-mail directly to SES. Ghost's Mailgun-compatible newsletter path needs an API
+mail directly to SES. The Mailgun-compatible newsletter path in Ghost® needs an API
 bridge.
 
 - [Mautic email documentation](https://docs.mautic.org/en/7.0/channels/emails.html)
@@ -63,3 +63,5 @@ this account/configuration set, and the event queue accepts only this topic.
 Raw SNS delivery is disabled because upstream expects the SNS envelope. Queue
 workers need no public callback or inbound AWS webhook endpoint. Access-key
 secrets are created outside CloudFormation outputs and atomically persisted.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

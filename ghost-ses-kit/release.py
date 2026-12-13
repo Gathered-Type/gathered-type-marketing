@@ -29,8 +29,8 @@ def build(output, cached=None):
     bundled = ROOT / "vendor" / "mailgun-ses-proxy.tar.gz"
     source = source_archive(cached or (bundled if bundled.is_file() else None))
     output.mkdir(parents=True, exist_ok=True)
-    archive = output / f"ghost-ses-kit-{__version__}.tar.gz"
-    prefix = f"ghost-ses-kit-{__version__}"
+    archive = output / f"gathered-type-ses-bridge-{__version__}.tar.gz"
+    prefix = f"gathered-type-ses-bridge-{__version__}"
     selected = [ROOT / name for name in FILES]
     for directory in DIRECTORIES:
         selected.extend(

@@ -60,7 +60,7 @@ def describe(cf, stack):
 def check_owned(stack, config, cf):
     if OWNER_TAG not in stack.get("Tags", []):
         raise ValueError(
-            "This stack is not owned by Ghost SES Kit. Choose a different stack name."
+            "This stack is not owned by Gathered Type SES Bridge. Choose a different stack name."
         )
     parameters = {
         p["ParameterKey"]: p["ParameterValue"] for p in stack.get("Parameters", [])

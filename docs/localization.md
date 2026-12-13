@@ -1,6 +1,6 @@
 # Add a language
 
-Studio's staff language, the language of a signup form, and the Ghost publication language are independent settings. Changing a language pack leaves saved pages, newsletters, links, rules, and consent copy as authored.
+Studio's staff language, the language of a signup form, and the Ghost® publication language are independent settings. Changing a language pack leaves saved pages, newsletters, links, rules, and consent copy as authored.
 
 ## Studio staff interface
 
@@ -27,3 +27,5 @@ The book wizard reads Ghost's publication language. Khmer publications can use t
 Ghost's native Portal, search, comments, and transactional mail use Ghost's upstream locale support. Confirmation email follows the Ghost publication language even when a campaign form uses another language. [Ghost translation scope](https://docs.ghost.org/faq/translation)
 
 Run `pnpm test` and `pnpm run test:studio` after changing a pack. Preview the theme on a disposable installation with Mailpit. Check headings, form errors, right-to-left alignment if applicable, consent, and the resulting signup email at desktop and mobile widths.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

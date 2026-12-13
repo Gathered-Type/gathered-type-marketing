@@ -1,6 +1,6 @@
-# Ghost SES Kit
+# Gathered Type SES Bridge
 
-An **unofficial, open-source installation kit** for self-hosted Ghost and Amazon
+An **unofficial, open-source installation kit** for self-hosted Ghost® and Amazon
 SES. Enter your region, verified sending domain and sender address; the kit wires
 AWS together and generates private Ghost configuration. No SMTP password or
 manually constructed MIME message is required.
@@ -242,3 +242,5 @@ image also carries its corresponding source/build files under
 `/app/corresponding-source/`.
 
 Research and primary sources are recorded in [the research notes](docs/research.md).
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

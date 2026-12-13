@@ -1,6 +1,8 @@
 # Gathered Type Marketing
 
-Gathered Type Marketing is a self-hosted publishing and campaign workspace for independent publishers. Ghost runs the website, staff accounts, newsletters, and membership. Page Studio adds guided workflows for books, resources, campaigns, contests, events, and newsletter drafts. Contacts handles form submissions and optional download gates. Publisher-owned content starts from an empty catalog.
+Gathered Type Marketing is a self-hosted publishing and campaign workspace for independent publishers. Ghost® runs the website, staff accounts, newsletters, and membership. Page Studio adds guided workflows for books, resources, campaigns, contests, events, and newsletter drafts. Contacts handles form submissions and optional download gates. Publisher-owned content starts from an empty catalog.
+
+Gathered Type Marketing is an independent project. Ghost Foundation does not provide or endorse it.
 
 ## Launch Marketing with your AI agent
 
@@ -101,6 +103,8 @@ docker compose -p orchard-marketing down
 
 ## Publish on your domain
 
-Follow [the self-hosting guide](docs/self-hosting.md) to set up TLS, real transactional SMTP, Ghost's native Mailgun newsletter delivery, and backups. The separately licensed [Ghost SES Kit](ghost-ses-kit/) includes an optional community bridge for Amazon SES.
+Follow [the self-hosting guide](docs/self-hosting.md) to set up TLS, real transactional SMTP, Ghost's native Mailgun newsletter delivery, and backups. The separately licensed [Gathered Type SES Bridge](ghost-ses-kit/) includes an optional community bridge for Amazon SES.
 
 See [Page Studio](page-studio/README.md) for the authoring tools and [Contacts](contests/README.md) for campaign setup and integrations. License terms for each component are listed in [Third-party notices](THIRD_PARTY_NOTICES.md).
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

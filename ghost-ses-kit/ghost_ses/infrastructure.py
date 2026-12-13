@@ -218,7 +218,7 @@ def template():
     }
     return {
         "AWSTemplateFormatVersion": "2010-09-09",
-        "Description": "Unofficial Ghost SES Kit: scoped sending and private queued feedback",
+        "Description": "Unofficial Gathered Type SES Bridge: scoped sending and private queued feedback",
         "Parameters": {"Domain": {"Type": "String"}},
         "Resources": resources,
         "Outputs": {key: {"Value": value} for key, value in outputs.items()},

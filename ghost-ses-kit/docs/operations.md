@@ -14,7 +14,7 @@ release, use a disposable verified domain/account and record:
    the stack wait and resuming does not create another user/key.
 3. `doctor` succeeds with only the generated runtime credential; that credential
    cannot create IAM/CloudFormation resources. Region/account mismatches fail clearly.
-4. The merged Compose retains Ghost's database/volumes/custom networks. Both new
+4. The merged Compose retains the database, volumes and custom networks configured for Ghost®. Both new
    containers are healthy, and neither has a public host port/router.
 5. A Ghost test to a controlled recipient works through native SES v2. Check
    actual received SPF/DKIM/DMARC headers and the membership login/confirmation link.
@@ -142,3 +142,5 @@ Run the [local integration tests](../README.md#development-and-source-releases) 
 using the kit with a mailing list. On a staging deployment, use the SES mailbox
 simulator to check delivery, bounce and complaint handling. Submit a transactional
 message with an attachment to verify that the runtime account can send raw mail.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

@@ -10,7 +10,7 @@ rebuilding. If your Contacts health check uses the retired alias, update it to
 
 ### Move MySQL 8.0 to 8.4 LTS
 
-This release pins the official MySQL 8.4.13.1 image for Ghost, the optional
+This release pins the official MySQL 8.4.13.1 image for Ghost®, the optional
 SES bridge and Page Studio’s dump client. The binaries report 8.4.13. Rebuild
 Page Studio and regenerate any SES overlay before upgrading. Check the merged
 Compose model for older image overrides.
@@ -101,7 +101,7 @@ Back up MySQL, Ghost content, Contacts SQLite, and the private configuration. Ta
 
 Ghost uses a bulk API for newsletter sending. In Ghost Admin, open **Settings → Email newsletter**, enable newsletter sending, and open **Mailgun settings**. Enter your verified Mailgun domain, the region used by that domain, and the Mailgun API key. Then create an email draft, send a test email to an approved recipient, and check delivery before choosing the actual subscribers. [Ghost's bulk email requirements](https://docs.ghost.org/faq/mailgun-newsletters)
 
-The optional [Ghost SES Kit](../ghost-ses-kit/) documents a community Mailgun-compatible bridge for Amazon SES. Its provisioning commands are for a standalone deployment. Its source release includes the pinned upstream bridge, license, and build recipe.
+The optional [Gathered Type SES Bridge](../ghost-ses-kit/) documents a community Mailgun-compatible bridge for Amazon SES. Its provisioning commands are for a standalone deployment. Its source release includes the pinned upstream bridge, license, and build recipe.
 
 ## Add Contacts integrations
 
@@ -191,7 +191,7 @@ files. Record the application image versions with the backups.
    GRANT CREATE, SELECT, INSERT, UPDATE ON `marketing\_backups`.* TO 'example_ghost_backup'@'%';
    ```
 
-   If you use the bundled Ghost SES Kit, use its `ghost_ses` schema on the bridge
+   If you use the bundled Gathered Type SES Bridge, use its `ghost_ses` schema on the bridge
    server. For another bridge, substitute its actual database name:
 
    ```sql
@@ -577,3 +577,5 @@ rule by default. [R2 object lifecycles](https://developers.cloudflare.com/r2/buc
    switching traffic. [Bind the recovered volume](#bind-the-ghost-content-volume)
    to the restored database through the running Ghost container. Recreate
    Studio with its read-only mount to that volume.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

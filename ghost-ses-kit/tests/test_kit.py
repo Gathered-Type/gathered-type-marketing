@@ -668,7 +668,7 @@ class UserFlow(unittest.TestCase):
                         "Content": {
                             "Simple": {
                                 "Subject": {
-                                    "Data": "Ghost SES Kit simulator test",
+                                    "Data": "Gathered Type SES Bridge simulator test",
                                     "Charset": "UTF-8",
                                 },
                                 "Body": {

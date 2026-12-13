@@ -8,7 +8,7 @@ The owner rents the server and controls the domain, billing and recovery email. 
 2. For a new server, compare a nearby [Hetzner](https://www.hetzner.com/cloud/) plan with [DigitalOcean](https://www.digitalocean.com/pricing/droplets). For a price reference, [Hetzner lists](https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/) €5.49/month for CX23 and €8.49 for CX33 in Germany and Finland before VAT and IPv4. Check availability and current regional prices. Budget for 2 CPU cores and 4 GB memory for a small prebuilt app, around 8 GB or more for source builds. These are planning estimates. Build one service at a time on small hosts.
 3. Quote the full recurring bill including tax, IP, domain renewal, backup storage, mail, uploads and traffic. List optional services separately. Ask the owner to approve the plan and pay providers directly. Keep recovery codes with the owner.
 
-Supply a publication name, authenticated SMTP and a verified sender. Budget for Mailgun separately if sending Ghost newsletters. Decide the Contacts reporting time zone before collecting data. The default is UTC.
+Supply a publication name, authenticated SMTP and a verified sender. Budget for Mailgun separately if sending Ghost® newsletters. Decide the Contacts reporting time zone before collecting data. The default is UTC.
 
 ## Prepare settings
 
@@ -76,3 +76,5 @@ Leave the launcher running. In another terminal use `node setup.mjs verify` and 
 ## Help the next person
 
 If you fixed a setup problem or found a missing step, ask your agent to [prepare a pull request](../CONTRIBUTING.md). Review the proposed change together. Keep your settings and private data local, and share only what you approve.
+
+Ghost is a trademark of Ghost Foundation - <https://ghost.org>

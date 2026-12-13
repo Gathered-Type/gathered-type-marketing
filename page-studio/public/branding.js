@@ -8,7 +8,7 @@
   const defaultBrand = window.marketingBrand?.name || legacyBrand;
   let brand = defaultBrand;
   let brandIcon = window.marketingBrand?.icon ?? "/admin/gathered-type/landing/favicon.png";
-  const excluded = 'script,style,textarea,pre,code,[contenteditable],.koenig-editor,.ProseMirror,.CodeMirror,.cm-editor,a[href*="/editor/"],[data-plp-engine-version]';
+  const excluded = 'script,style,textarea,pre,code,[contenteditable],.koenig-editor,.ProseMirror,.CodeMirror,.cm-editor,a[href*="/editor/"],[data-plp-engine-version],[data-engine-credit]';
   const brandedText = (value) => /\bGhost\b|Gathered Type Marketing/.test(value) || (brand !== defaultBrand && value.includes(defaultBrand));
   const copy = (value) => value.split(brand).join("\uE000").split(defaultBrand).join("\uE000")
     .replace(/Powered by Ghost|\bGhost\b(?:\s*\(Pro\)|\s+Pro)?|Gathered Type Marketing/g, "\uE000")
@@ -73,7 +73,13 @@
       version.dataset.plpEngineVersion = "";
       version.setAttribute("role", "status");
       version.textContent = "Loading version…";
-      body.append(intro, settings, version);
+      const credit = document.createElement("p");
+      credit.dataset.engineCredit = "";
+      const link = document.createElement("a");
+      link.href = "https://ghost.org";
+      link.textContent = "https://ghost.org";
+      credit.append("This app uses a modified version of Ghost®. Ghost Foundation does not provide or endorse this service. Ghost is a trademark of Ghost Foundation - ", link);
+      body.append(intro, settings, version, credit);
       about.append(header, body);
       document.body.append(about);
     }
@@ -85,7 +91,7 @@
       const data = await response.json();
       const engine = data.config?.version;
       if (!/^\d+\.\d+\.\d+(?:[-+].*)?$/.test(engine || "")) throw new Error();
-      version.textContent = `Engine: Ghost ${engine}`;
+      version.textContent = `Engine: Ghost® ${engine}`;
     } catch {
       version.textContent = "Version information is unavailable. Sign in and try again.";
     }
